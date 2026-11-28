@@ -89,7 +89,7 @@ public class TablaSimbolos {
         TablaSimbolos tabla = padre;
         while (tabla != null) {
             for (Simbolo s : tabla.simbolos) {
-                if (s.getLexema().equals(lexema) && s.getPosicion() < pos) {
+                if (s.getLexema().equals(lexema) && (s.getPosicion() < pos || tabla.padre == null)) {
                     return s;
                 }
             }
