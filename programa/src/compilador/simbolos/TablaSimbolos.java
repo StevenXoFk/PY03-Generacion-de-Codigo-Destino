@@ -79,17 +79,19 @@ public class TablaSimbolos {
     }
 
     /**
-     * Busca un nombre en las tablas padre, hasta la global.
-     * @Entrada: nombre a buscar.
-     * @Salida: la declaración encontrada, o null si no hay.
-     * @Restricciones: no revisa esta misma tabla.
+     * Busca un nombre en las tablas padre, hasta la global, pero solo acepta
+     * declaraciones que estén antes de una posición.
+     * @Entrada: nombre a buscar y posición de la declaración que se revisa.
+     * @Salida: la declaración externa anterior con ese nombre, o null si no hay.
+     * @Restricciones: no revisa esta misma tabla; las posiciones son línea * 100000 + columna.
      */
-    public Simbolo buscarEnPadres(String lexema) {
+    public Simbolo buscarEnPadres(String lexema, long pos) {
         TablaSimbolos tabla = padre;
         while (tabla != null) {
-            Simbolo s = tabla.buscarLocal(lexema);
-            if (s != null) {
-                return s;
+            for (Simbolo s : tabla.simbolos) {
+                if (s.getLexema().equals(lexema) && s.getPosicion() < pos) {
+                    return s;
+                }
             }
             tabla = tabla.padre;
         }

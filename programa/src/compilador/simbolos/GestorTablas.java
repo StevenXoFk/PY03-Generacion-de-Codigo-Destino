@@ -137,7 +137,7 @@ public class GestorTablas {
         // Marcar los nombres que ya existen en un alcance externo
         for (Simbolo s : declaraciones) {
             if (!s.isRedeclarada()) {
-                Simbolo externo = s.getAlcance().buscarEnPadres(s.getLexema());
+                Simbolo externo = s.getAlcance().buscarEnPadres(s.getLexema(), s.getPosicion());
                 if (externo != null) {
                     s.marcarRedeclarada(externo);
                 }
