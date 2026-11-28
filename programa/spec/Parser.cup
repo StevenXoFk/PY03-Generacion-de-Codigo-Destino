@@ -499,19 +499,22 @@ sent_while ::= WHILE:w condicion:c bloque:b
 
 for_inicio ::= VAL var_arreglo:v ASIGN valor_asignable:e
         {: v.setInicializada(true); GestorTablas.declarar(v); Semantico.declaracion(v, e);
+           Semantico.inicioFor(v.getLexema()); GeneradorTAC.inicioFor(v.getLexema());
            RESULT = GeneradorTAC.declaracion(v, e); :}
     | VAL var_no_arreglo:v ASIGN valor_asignable:e
         {: v.setInicializada(true); GestorTablas.declarar(v); Semantico.declaracion(v, e);
-           RESULT = GeneradorTAC.declaracion(v, e); :}
+        Semantico.inicioFor(v.getLexema()); GeneradorTAC.inicioFor(v.getLexema());
+        RESULT = GeneradorTAC.declaracion(v, e); :}
     | ID:id ASIGN valor_asignable:e
         {: Semantico.asignacion(id, e, idleft, idright);
+        Semantico.inicioFor(id); GeneradorTAC.inicioFor(id);
            RESULT = GeneradorTAC.asignacion(id, e); :};
 
 for_condicion ::= valor_asignable:e {: Semantico.condicion(e); RESULT = e; :};
 
 for_actualizacion ::= expr_modulo:e
         {: Semantico.actualizacionFor(e);
-           RESULT = GeneradorTAC.sentenciaExpr(e); :}
+           RESULT = GeneradorTAC.actualizacionFor(e); :}
     | ID:id ASIGN expr_modulo:e
         {: Semantico.asignacion(id, e, idleft, idright);
            RESULT = GeneradorTAC.asignacion(id, e); :};
