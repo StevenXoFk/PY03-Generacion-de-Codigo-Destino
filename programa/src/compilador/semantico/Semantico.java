@@ -474,13 +474,13 @@ public final class Semantico {
             return;
         }
         marcarInicializada(destino);
-        if (Expr.esError(valor)) {
-            return;
+        if (destino.getCategoria() == Simbolo.Categoria.ARREGLO) {
+            ErrorReporter.semantico("'" + nombre + "' es un arreglo, asigne a un elemento con " + nombre + " ʃ: indice :ʅ"
+                , columna, linea);
+                return;
         }
 
-        // Un arreglo completo no se asigna, solo sus elementos
-        if (destino.getCategoria() == Simbolo.Categoria.ARREGLO) {
-            ErrorReporter.semantico("'" + nombre + "' es un arreglo; asigne a un elemento con " + nombre + " ʃ: indice :ʅ", columna, linea);
+        if (Expr.esError(valor)) {
             return;
         }
 
