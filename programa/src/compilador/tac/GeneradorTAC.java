@@ -186,6 +186,7 @@ public class GeneradorTAC {
         c.agregar(codigoDe(a));
         if (op.equals("-")) {
             c.agregar(instr(t + " = -" + lugarDe(a)));
+            e.marcarLiteralNegativo();
         } else {
             c.agregar(instr(t + " = " + op + " " + lugarDe(a)));
         }

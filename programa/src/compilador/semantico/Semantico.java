@@ -203,6 +203,16 @@ public final class Semantico {
             case "λ":
             case "θ":
                 return logica(a.getTipo(), op, b.getTipo(), linea, columna);
+            
+            // Potencia
+            case "pot":
+                String tipo = aritmetica(a.getTipo(), op, b.getTipo(), linea, columna);
+                if (!Expr.ERROR.equals(tipo) && b.isLiteralNegativo()) {
+                    ErrorReporter.semantico("El exponente de 'pot' no puede ser negativo",
+                    b.getColumna(), b.getLinea());
+                    return Expr.ERROR;
+                }
+                return tipo;
 
             // Aritméticos: + - * / // mod pot
             default:
