@@ -36,6 +36,7 @@ public class GeneradorTAC {
 
     private static int temporales = 0;
     private static int etiquetas = 0;
+    private static String variableFor = null;
 
     /**
      * Reinicia los contadores al empezar cada pasada.
@@ -185,6 +186,7 @@ public class GeneradorTAC {
         c.agregar(codigoDe(a));
         if (op.equals("-")) {
             c.agregar(instr(t + " = -" + lugarDe(a)));
+            e.marcarLiteralNegativo();
         } else {
             c.agregar(instr(t + " = " + op + " " + lugarDe(a)));
         }
@@ -261,6 +263,31 @@ public class GeneradorTAC {
         e.setCodigo(c);
         e.setLugar(t);
         return e;
+    }
+
+    /**
+     * Guarda la variable del inicio del for.
+     * @Entrada: nombre de la variable declarada o asignada en el inicio del for.
+     * @Salida: queda guardada para la actualización de ese mismo for.
+     * @Restricciones: el parser reduce inicio → condición → actualización, así que la
+     *                 actualización siempre corresponde al último inicio guardado.
+     */
+    public static void inicioFor(String variable) {
+        variableFor = variable;
+    }
+
+    /**
+     * Actualización del for cuando es una expresión (no una asignación).
+     * @Entrada: la expresión de la actualización.
+     * @Salida: su código; si no es ++, -- ni una llamada, se agrega variableFor = resultado.
+     * @Restricciones: i++ e i-- ya actualizan la variable; asignarles su valor la desharía.
+     */
+    public static Codigo actualizacionFor(Expr e) {
+        Codigo c = Codigo.vacio().agregar(codigoDe(e));
+        if (!e.isLlamadaOIncremento() && variableFor != null) {
+            c.agregar(instr(variableFor + " = " + lugarDe(e)));
+        }
+        return c;
     }
 
     // ---------------------------------------------------------------------------------

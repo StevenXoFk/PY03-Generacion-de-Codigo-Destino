@@ -40,6 +40,7 @@ public final class Semantico {
 
     // Posiciones de las variables que ya recibieron valor (se llena en la pasada 2)
     private static List<Long> inicializadas = new ArrayList<>();
+    private static String variableFor = null;
 
     private Semantico() { }
 
@@ -202,6 +203,16 @@ public final class Semantico {
             case "λ":
             case "θ":
                 return logica(a.getTipo(), op, b.getTipo(), linea, columna);
+            
+            // Potencia
+            case "pot":
+                String tipo = aritmetica(a.getTipo(), op, b.getTipo(), linea, columna);
+                if (!Expr.ERROR.equals(tipo) && b.isLiteralNegativo()) {
+                    ErrorReporter.semantico("El exponente de 'pot' no puede ser negativo",
+                    b.getColumna(), b.getLinea());
+                    return Expr.ERROR;
+                }
+                return tipo;
 
             // Aritméticos: + - * / // mod pot
             default:
@@ -463,13 +474,13 @@ public final class Semantico {
             return;
         }
         marcarInicializada(destino);
-        if (Expr.esError(valor)) {
-            return;
+        if (destino.getCategoria() == Simbolo.Categoria.ARREGLO) {
+            ErrorReporter.semantico("'" + nombre + "' es un arreglo, asigne a un elemento con " + nombre + " ʃ: indice :ʅ"
+                , columna, linea);
+                return;
         }
 
-        // Un arreglo completo no se asigna, solo sus elementos
-        if (destino.getCategoria() == Simbolo.Categoria.ARREGLO) {
-            ErrorReporter.semantico("'" + nombre + "' es un arreglo; asigne a un elemento con " + nombre + " ʃ: indice :ʅ", columna, linea);
+        if (Expr.esError(valor)) {
             return;
         }
 
@@ -593,7 +604,7 @@ public final class Semantico {
     /**
      * Tercera sección del for cuando es una expresión (no una asignación).
      * @Entrada: expresión de la actualización.
-     * @Salida: error si no es numérica.
+     * @Salida: error si no es numérica o si su tipo no coincide con la variable del for.
      * @Restricciones: acepta operaciones algebraicas (indicación del profesor), por ejemplo
      *                 i++ o i + b * 3; el resultado debe ser int o float. El error se ubica en
      *                 la posición de la expresión.
@@ -608,7 +619,32 @@ public final class Semantico {
         if (!tipo.equals("int") && !tipo.equals("float")) {
             ErrorReporter.semantico("La actualización del for debe ser numérica (int o float), se recibió " + tipo,
                     actualizacion.getColumna(), actualizacion.getLinea());
+                    return;
         }
+
+        if (!actualizacion.isLlamadaOIncremento() && variableFor != null){
+            long pos = TablaSimbolos.posicion(actualizacion.getLinea(),actualizacion.getColumna());
+            TablaSimbolos alcance = tablaGlobal.tablaMasInterna(pos);
+            if (alcance == null) {
+                alcance = tablaGlobal;
+            }
+            Simbolo variable = alcance.buscarAntesDe(variableFor, pos);
+            if (variable != null && !variable.getTipo().equals(tipo)) {
+                ErrorReporter.semantico("La actualización del for da " + tipo + ", pero '" + variableFor
+                + "' es " + variable.getTipo(), actualizacion.getColumna(), actualizacion.getLinea());
+            }
+        }
+    }
+
+    /**
+     * Guarda la variable del inicio del for.
+     * @Entrada: nombre de la variable declarada o asignada en el inicio del for.
+     * @Salida: queda guardada para la actualización de ese mismo for.
+     * @Restricciones: el parser reduce inicio → condición → actualización, así que la
+     *                 actualización siempre corresponde al último inicio guardado.
+     */
+    public static void inicioFor(String variable) {
+        variableFor = variable;
     }
 
     /**
