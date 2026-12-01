@@ -59,10 +59,10 @@ public class InstruccionTac {
         if (operando.matches("\\d+")) {
             return TipoOperando.LIT_INT;
         }
-        if (operando.matches("'")) {
+        if (operando.startsWith("'")) {
             return TipoOperando.LIT_CHAR;
         }
-        if (operando.matches("\"")) {
+        if (operando.startsWith("\"")) {
             return TipoOperando.LIT_STRING;
         }
         if (operando.equals("true") || operando.equals("false")) {
