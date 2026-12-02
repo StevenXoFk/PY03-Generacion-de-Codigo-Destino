@@ -226,9 +226,9 @@ funcion_principal ::= VOID PRINCIPAL:id OPEN_PAREN:p CLOSE_PAREN bloque:b
         {: GestorTablas.cerrarPrincipal(b.getTabla(), idleft, idright, pleft, pright);
            RESULT = GeneradorTAC.principal(b.getCodigo()); :};
 
-declaracion_global ::= creacion_simple:c {: RESULT = c; :}
-    | creacion_asign:c {: RESULT = c; :}
-    | creacion_arreglo:c {: RESULT = c; :};
+declaracion_global ::= creacion_simple:c {: RESULT = GeneradorTAC.declaracionGlobal(c); :}
+    | creacion_asign:c {: RESULT = GeneradorTAC.declaracionGlobal(c); :}
+    | creacion_arreglo:c {: RESULT = GeneradorTAC.declaracionGlobal(c); :};
 
 elemento_programa ::= declaracion_global:d {: RESULT = d; :}
     | funcion:f {: RESULT = f; :}
