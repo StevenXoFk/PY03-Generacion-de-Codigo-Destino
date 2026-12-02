@@ -337,10 +337,14 @@ public class GeneradorTAC {
      * @Salida: código de la inicialización.
      */
     public static Codigo declaracion(Simbolo simbolo, Expr valor) {
-        if (simbolo == null || valor == null) {
+        if (simbolo == null) {
             return Codigo.vacio();
         }
-        return asignacion(simbolo.getLexema(), valor);
+        Codigo c = Codigo.vacio().agregar(lineaDeclaracion(simbolo));
+        if (valor != null) {
+            c.agregar(asignacion(simbolo.getLexema(), valor));
+        }
+        return c;
     }
 
     /**
@@ -354,7 +358,11 @@ public class GeneradorTAC {
      */
     public static Codigo creacionArreglo(Simbolo simbolo, List<Expr> valores) {
         Codigo c = Codigo.vacio();
-        if (simbolo == null || valores == null) {
+        if (simbolo == null) {
+            return c;
+        }
+        c.agregar(lineaDeclaracion(simbolo));
+        if (valores == null) {
             return c;
         }
         for (int k = 0; k < valores.size(); k++) {
@@ -570,5 +578,33 @@ public class GeneradorTAC {
                 w.newLine();
             }
         }
+    }
+
+    /**
+     * Línea que anuncia una declaración (D2).
+     * @Entrada: símbolo declarado.
+     * @Salida: "    local_int x" o "    local_int_array a, 5".
+     * @Restricciones: siempre sale local_; declaracionGlobal la cambia a global_.
+     */
+    private static String lineaDeclaracion(Simbolo simbolo) {
+        String linea = "local_" + simbolo.getTipo();
+        if (simbolo.getCategoria() == Simbolo.Categoria.ARREGLO) {
+            linea += "_array " + simbolo.getLexema() + ", " + simbolo.getDimension();
+        } else {
+            linea += " " + simbolo.getLexema();
+        }
+        return instr(linea);
+    }
+
+    /**
+     * Marca como global una declaración hecha al nivel del programa (D2).
+     * @Entrada: código de la declaración (con su línea local_).
+     * @Salida: el mismo código con global_ en vez de local_.
+     */
+    public static Codigo declaracionGlobal(Codigo codigo) {
+        if (codigo == null) {
+            return Codigo.vacio();
+        }
+        return codigo.reemplazarPrefijo(instr("local_"), instr("global_"));
     }
 }
