@@ -182,6 +182,16 @@ public class GeneradorMIPS {
             case PARAM:
                 pendientes.add(i.getOperando1());
                 break;
+            case ESCRIBIR_ARREGLO:
+                direccionElemento(i.getArreglo(), i.getIndice());
+                cargar(i.getOperando1(), "$t0");
+                instruccion("sw $t0, 0($t2)");
+                break;
+            case LEER_ARREGLO:
+                direccionElemento(i.getArreglo(), i.getIndice());
+                instruccion("lw $t0, 0($t2)");
+                guardar("$t0", i.getDestino());
+                break;
             case LLAMADA:
                 llamar(i);
                 break;
@@ -368,5 +378,23 @@ public class GeneradorMIPS {
         if (i.getDestino() != null) { // guarda el valor devuelto en el temporal destino
             guardar("$v0", i.getDestino());
         }
+    }
+
+    /**
+     * Deja en $t2 la dirección de arreglo[indice]: base + indice * 4.
+     * @Entrada: nombre del arreglo y operando del índice.
+     * @Restricciones: la base es el elemento 0; en un arreglo local es su casilla más baja
+     *                 (-tamaño($fp)) y los elementos suben hacia $fp. No valida límites.
+     */
+    private void direccionElemento(String arreglo, String indice) {
+        cargar(indice, "$t1");
+        instruccion("sll $t1, $t1, 2");
+
+        if (marco.esLocal(arreglo)) {
+            instruccion("addiu $t2, $fp, " + marco.getDesplazamiento(arreglo));
+        } else {
+            instruccion("la $t2, " + SeccionDatos.etiquetaGlobal(arreglo));
+        }
+        instruccion("add $t2, $t2, $t1");
     }
 }
