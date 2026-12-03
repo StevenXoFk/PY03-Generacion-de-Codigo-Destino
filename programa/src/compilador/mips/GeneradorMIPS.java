@@ -26,6 +26,8 @@ public class GeneradorMIPS {
     private final List<String> pendientes = new ArrayList<>();
     private InferenciaTipos tipos;
     private int contadorBool = 0;
+    private int contadorFloat = 0;
+    private int contadorChar = 0;
 
     /**
      * Prueba: genera el .asm de un TAC.
@@ -169,6 +171,13 @@ public class GeneradorMIPS {
                 instruccion("bne $t0, $zero, " + i.getEtiqueta());
                 break;
             case UNARIA:
+                if (esFloat(i.getOperando1())) {
+                    instruccion("l.s $f0, " + direccion(i.getOperando1()));
+                    instruccion("neg.s $f0, $f0");
+                    instruccion("s.s $f0, " + direccion(i.getDestino()));
+                    break;
+                }
+
                 cargar(i.getOperando1(), "$t0");
                 if (i.getOperador().equals("-")) {
                     instruccion("sub $t0, $zero, $t0");
@@ -178,6 +187,11 @@ public class GeneradorMIPS {
                 guardar("$t0", i.getDestino());
                 break;
             case BINARIA:
+                if (esFloat(i.getOperando1())) {
+                    binariaFloat(i);
+                    break;
+                }
+
                 cargar(i.getOperando1(), "$t0");
                 cargar(i.getOperando2(), "$t1");
                 operar(i.getOperador());
@@ -463,8 +477,15 @@ public class GeneradorMIPS {
                 instruccion("s.s $f0, " + direccion(destino));
                 return;
             case "char":
+                contadorChar++;
+                String otra = "leer_char_" + contadorChar;
+                etiqueta(otra);
                 instruccion("li $v0, 12");
-                break;
+                instruccion("syscall");
+                instruccion("li $t0, 10");
+                instruccion("beq $v0, $t0, " + otra);
+                instruccion("sw $v0, " + direccion(destino));
+                return;
             default:
                 instruccion("li $v0, 5");
         }
@@ -472,5 +493,59 @@ public class GeneradorMIPS {
         instruccion("sw $v0, " + direccion(destino));
     }
 
+    /**
+     * Indica si un operando del TAC es float, según la inferencia de tipos.
+     * @Entrada: temporal o variable.
+     */
+    private boolean esFloat(String op) {
+        return "float".equals(tipos.tipo(op));
+    }
 
+    /**
+     * Operación con floats en el coprocesador 1: $f0 op $f1.
+     * @Entrada: la instrucción BINARIA cuyos operandos son float.
+     * @Restricciones: + - * / dejan un float (s.s); los relacionales dejan un bool 0/1 (sw).
+     *                 Solo existen c.lt.s, c.le.s y c.eq.s: > y >= invierten los operandos
+     *                 y != niega el resultado de c.eq.s.
+     */
+    private void binariaFloat(InstruccionTac i) {
+        instruccion("l.s $f0, " + direccion(i.getOperando1()));
+        instruccion("l.s $f1, " + direccion(i.getOperando2()));
+        String operador = i.getOperador();
+        
+        switch (operador) {
+            case "+":
+            case "-":
+            case "*":
+            case "/":
+                String op = operador.equals("+") ? "add.s" : operador.equals("-") ? "sub.s" : operador.equals("*") ? "mul.s" : "div.s";
+                instruccion(op + " $f0, $f0, $f1");
+                instruccion("s.s $f0, " + direccion(i.getDestino()));
+                return;
+            case "<":
+                instruccion("c.lt.s $f0, $f1");
+                break;
+            case "<=":
+                instruccion("c.le.s $f0, $f1");
+                break;
+            case ">":
+                instruccion("c.lt.s $f1, $f0");
+                break;
+            case ">=":
+                instruccion("c.le.s $f1, $f0");
+                break;
+            default:
+                instruccion("c.eq.s $f0, $f1");
+                break;
+        }
+        contadorFloat++;
+        String fin = "cmp_fin_" + contadorFloat;
+        boolean negar = operador.equals("!=");
+
+        instruccion("li $t0, " + (negar ? 0 : 1));
+        instruccion("bc1t " + fin);
+        instruccion("li $t0, " + (negar ? 1 : 0));
+        etiqueta(fin);
+        instruccion("sw $t0, " + direccion(i.getDestino()));
+    }
 }
