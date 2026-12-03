@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.text.Normalizer;
 
 /**
  * La sección .data del programa MIPS: variables globales y literales float y string.
@@ -106,8 +107,19 @@ public class SeccionDatos {
             lineas.add(f.getValue() + ":\t.float " + f.getKey());
         }
         for (Map.Entry<String, String> s : strings.entrySet()) {
-            lineas.add(s.getValue() + ":\t.asciiz " + s.getKey());
+            lineas.add(s.getValue() + ":\t.asciiz " + aAscii(s.getKey()));
         }
         return lineas;
+    }
+
+    /**
+     * Quita tildes y eñes para que QtSpim las muestre bien: "Aprobó" -> "Aprobo".
+     * @Entrada: el literal con comillas.
+     * @Salida: el mismo texto solo con caracteres ASCII; lo que no tenga equivalente queda como ?.
+     * @Restricciones: QtSpim imprime byte por byte, y en UTF-8 una "ó" son dos bytes.
+     */
+    private static String aAscii(String texto) {
+        String sinTildes = Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return sinTildes.replaceAll("[^\\x00-\\x7F]", "?");
     }
 }
