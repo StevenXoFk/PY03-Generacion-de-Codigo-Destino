@@ -21,6 +21,9 @@ public class GeneradorMIPS {
     private SeccionDatos datos;
     private MarcoActivacion marco;
     private int contadorPot = 0;
+    private ProgramaTac programa;
+    private FuncionTac actual;
+    private final List<String> pendientes = new ArrayList<>();
 
     /**
      * Prueba: genera el .asm de un TAC.
@@ -45,6 +48,7 @@ public class GeneradorMIPS {
      * @Restricciones: el .data se pide al final porque los literales aparecen al traducir.
      */
     public List<String> generar(ProgramaTac programa) {
+        this.programa = programa;
         datos = new SeccionDatos(programa.getGlobal());
         
         codigo.add("");
@@ -90,6 +94,7 @@ public class GeneradorMIPS {
      */
     private void generarFuncion(FuncionTac f) {
         marco = new MarcoActivacion(f.getParametros(), f.getCuerpo());
+        actual = f;
         codigo.add("");
         etiqueta(f.getEtiqueta());
 
@@ -173,6 +178,16 @@ public class GeneradorMIPS {
                 cargar(i.getOperando2(), "$t1");
                 operar(i.getOperador());
                 guardar("$t0", i.getDestino());
+                break;
+            case PARAM:
+                pendientes.add(i.getOperando1());
+                break;
+            case LLAMADA:
+                llamar(i);
+                break;
+            case RETURN:
+                cargar(i.getOperando1(), "$v0");
+                instruccion("j " + actual.getEtiquetaRetorno());
                 break;
             default:
                 break;
@@ -313,5 +328,45 @@ public class GeneradorMIPS {
             return marco.getDesplazamiento(nombre) + "($fp)";
         }
         return SeccionDatos.etiquetaGlobal(nombre);
+    }
+
+    /**
+     * t = call f, n: pasa los últimos n argumentos pendientes y salta a la función (D6).
+     * @Entrada: la instrucción LLAMADA.
+     * @Restricciones: los argumentos 0..3 van en $a0..$a3 y del 4 en adelante en la pila,
+     *                 el 4 en 0($sp), que para la función es 8($fp). Quien llama retira
+     *                 esos bytes al volver. write y read son de la fase de E/S.
+     */
+    private void llamar(InstruccionTac i) {
+        int n = i.getCantidad();
+        List<String> args = new ArrayList<>(pendientes.subList(pendientes.size() - n, pendientes.size()));
+        pendientes.subList(pendientes.size() - n, pendientes.size()).clear();
+
+        FuncionTac f = programa.buscarFuncion(i.getNombre());
+        if (f == null) {
+            instruccion("# pendiente: " + i.getNombre() + "(fase de entrada/salida)");
+            return;
+        }
+        int extra = 4 * Math.max(0, n-4);
+        if (extra > 0) { // reserva espacio para los argumentos 4..n en la pila
+            instruccion("addiu $sp, $sp, -" + extra);
+            for (int k = 4; k < n; k++) {
+                cargar(args.get(k), "$t0");
+                instruccion("sw $t0, " + (4*(k-4)) + "($sp)");
+            }
+        }
+
+        for (int k = 0; k < n && k < 4; k++) { // pasa los argumentos 0..3 en $a0..$a3
+            cargar(args.get(k), "$a" + k);
+        }
+        instruccion("jal " + f.getEtiqueta());
+
+        if (extra > 0) { // retira los argumentos 4..n de la pila
+            instruccion("addiu $sp, $sp, " + extra);
+        }
+
+        if (i.getDestino() != null) { // guarda el valor devuelto en el temporal destino
+            guardar("$v0", i.getDestino());
+        }
     }
 }
