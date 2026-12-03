@@ -24,6 +24,8 @@ public class GeneradorMIPS {
     private ProgramaTac programa;
     private FuncionTac actual;
     private final List<String> pendientes = new ArrayList<>();
+    private InferenciaTipos tipos;
+    private int contadorBool = 0;
 
     /**
      * Prueba: genera el .asm de un TAC.
@@ -49,6 +51,8 @@ public class GeneradorMIPS {
      */
     public List<String> generar(ProgramaTac programa) {
         this.programa = programa;
+        tipos = new InferenciaTipos(programa);
+
         datos = new SeccionDatos(programa.getGlobal());
         
         codigo.add("");
@@ -353,10 +357,17 @@ public class GeneradorMIPS {
         pendientes.subList(pendientes.size() - n, pendientes.size()).clear();
 
         FuncionTac f = programa.buscarFuncion(i.getNombre());
-        if (f == null) {
-            instruccion("# pendiente: " + i.getNombre() + "(fase de entrada/salida)");
+        
+        if (i.getNombre().equals("write")) {
+            escribir(args.get(0));
             return;
         }
+
+        if (i.getNombre().equals("read")) {
+            leer(i.getDestino());
+            return;
+        }
+
         int extra = 4 * Math.max(0, n-4);
         if (extra > 0) { // reserva espacio para los argumentos 4..n en la pila
             instruccion("addiu $sp, $sp, -" + extra);
@@ -397,4 +408,69 @@ public class GeneradorMIPS {
         }
         instruccion("add $t2, $t2, $t1");
     }
+
+    /**
+     * write: imprime un valor según su tipo y después un salto de línea.
+     * @Entrada: el temporal a imprimir.
+     * @Restricciones: int con syscall 1, float con syscall 2 (en $f12), string con syscall 4
+     *                 (su dirección en $a0), bool como "true"/"false", char con syscall 11.
+     */
+    private void escribir(String valor) {
+        switch (tipos.tipo(valor)) {
+            case "float":
+                instruccion("l.s $f12, " + direccion(valor));
+                instruccion("li $v0, 2");
+                break;
+            case "string":
+                instruccion("lw $a0, " + direccion(valor));
+                instruccion("li $v0, 4");
+                break;
+            case "bool":
+                contadorBool++;
+                String fin = "bool_fin_" + contadorBool;
+                instruccion("lw $t0, " + direccion(valor));
+                instruccion("la $a0, " + datos.agregarString("\"false\""));
+                instruccion("beq $t0, $zero, " + fin);
+                instruccion("la $a0, " + datos.agregarString("\"true\""));
+                etiqueta(fin);
+                instruccion("li $v0, 4");
+                break;
+            case "char":
+                instruccion("lw $a0, " + direccion(valor));
+                instruccion("li $v0, 11");
+                break;
+            default:
+                instruccion("lw $a0, " + direccion(valor));
+                instruccion("li $v0, 1");
+        }
+        instruccion("syscall"); // salto de línea
+        instruccion("li $a0, 10");
+        instruccion("li $v0, 11");
+        instruccion("syscall");
+    }
+
+    /**
+     * t = call read, 0: lee un valor del tipo de la variable destino y lo deja en t.
+     * @Entrada: el temporal destino.
+     * @Restricciones: int con syscall 5 y char con syscall 12 (resultado en $v0);
+     *                 float con syscall 6, que deja el valor en $f0.
+     */
+    private void leer(String destino) {
+        switch(tipos.tipo(destino)) {
+            case "float":
+                instruccion("li $v0, 6");
+                instruccion("syscall");
+                instruccion("s.s $f0, " + direccion(destino));
+                return;
+            case "char":
+                instruccion("li $v0, 12");
+                break;
+            default:
+                instruccion("li $v0, 5");
+        }
+        instruccion("syscall");
+        instruccion("sw $v0, " + direccion(destino));
+    }
+
+
 }
