@@ -1,0 +1,31 @@
+val int g ʃ: 4 :ʅ Ͱ ¿: 10, 20, 35, 40 :? »
+val int r_g2 »
+val int r_g3 »
+val int r_suma Ͱ 0 »
+val int r_idx »
+val int r_rec »
+
+int rec є: int n :э ¿:
+	val int loc ʃ: 3 :ʅ »
+	loc ʃ: 1 :ʅ Ͱ n »
+	if є: ʃ:n:ʅ == ʃ:0:ʅ :э ¿:
+		return 0 »
+	:?
+	val int resto Ͱ rec є: n - 1 :э »
+	return loc ʃ: 1 :ʅ + resto »
+:?
+
+void principal є::э ¿:
+	r_g2 Ͱ g ʃ: 2 :ʅ »
+	g ʃ: 3 :ʅ Ͱ g ʃ: 0 :ʅ + g ʃ: 1 :ʅ »
+	r_g3 Ͱ g ʃ: 3 :ʅ »
+	val int cuad ʃ: 6 :ʅ »
+	for є: val int i Ͱ 0 » ʃ:i:ʅ < ʃ:6:ʅ » i++ :э ¿:
+		cuad ʃ: i :ʅ Ͱ i * i »
+	:?
+	for є: val int j Ͱ 0 » ʃ:j:ʅ < ʃ:6:ʅ » j++ :э ¿:
+		r_suma Ͱ r_suma + cuad ʃ: j :ʅ »
+	:?
+	r_idx Ͱ cuad ʃ: 1 + 2 :ʅ »
+	r_rec Ͱ rec є: 4 :э »
+:?
