@@ -20,6 +20,7 @@ public class GeneradorMIPS {
     private final List<String> codigo = new ArrayList<>();
     private SeccionDatos datos;
     private MarcoActivacion marco;
+    private int contadorPot = 0;
 
     /**
      * Prueba: genera el .asm de un TAC.
@@ -129,14 +130,53 @@ public class GeneradorMIPS {
     /**
      * Traduce una instrucción del TAC.
      * @Entrada: la instrucción.
-     * @Salida: por ahora solo el comentario con el TAC original.
+     * @Salida: un comentario con el TAC original seguido de su traducción.
      * @Restricciones: las declaraciones no generan código: ya están en el marco o en el .data.
+     *                 Las etiquetas se copian tal cual. Llamadas, return y arreglos quedan
+     *                 como comentario
      */
     private void traducir(InstruccionTac i) {
-        if (i.getTipo() == Tipo.DECLARACION) {
-            return;
+        switch(i.getTipo()) {
+            case DECLARACION:
+                return;
+            case ETIQUETA:
+                etiqueta(i.getEtiqueta());
+                return;
+            default:
+                break;
         }
         instruccion("# " + i.getTexto());
+
+        switch(i.getTipo()) {
+            case COPIA:
+                cargar(i.getOperando1(), "$t0");
+                guardar("$t0", i.getDestino());
+                break;
+            case GOTO:
+                instruccion("j " + i.getEtiqueta());
+                break;
+            case IF_GOTO:
+                cargar(i.getOperando1(), "$t0");
+                instruccion("bne $t0, $zero, " + i.getEtiqueta());
+                break;
+            case UNARIA:
+                cargar(i.getOperando1(), "$t0");
+                if (i.getOperador().equals("-")) {
+                    instruccion("sub $t0, $zero, $t0");
+                } else {
+                    instruccion("xori $t0, $t0, 1");
+                }
+                guardar("$t0", i.getDestino());
+                break;
+            case BINARIA:
+                cargar(i.getOperando1(), "$t0");
+                cargar(i.getOperando2(), "$t1");
+                operar(i.getOperador());
+                guardar("$t0", i.getDestino());
+                break;
+            default:
+                break;
+        }
     }
 
     private void instruccion(String texto) {
@@ -145,5 +185,133 @@ public class GeneradorMIPS {
 
     private void etiqueta(String nombre) {
         codigo.add(nombre + ":");
+    }
+
+    /**
+     * Calcula $t0 = $t0 op $t1 con enteros.
+     * @Entrada: el operador del TAC.
+     * @Restricciones: los relacionales dejan 1 o 0; λ y θ trabajan sobre bool (0 o 1).
+     *                 La división decimal (/) es de floats y llega con la fase de tipos.
+     */
+    private void operar(String operador) {
+        switch (operador) {
+            case "+":  instruccion("add $t0, $t0, $t1"); break;
+            case "-":  instruccion("sub $t0, $t0, $t1"); break;
+            case "*":  instruccion("mul $t0, $t0, $t1"); break;
+            case "//":
+                instruccion("div $t0, $t1");
+                instruccion("mflo $t0");
+                break;
+            case "%":
+                instruccion("div $t0, $t1");
+                instruccion("mfhi $t0");
+                break;
+            case "^":  {
+                potencia();
+                break;
+            }
+            case "<": {
+                instruccion("slt $t0, $t0, $t1");
+                break;
+            }  
+            case ">": {
+                instruccion("sgt $t0, $t0, $t1"); 
+                break;
+            }
+            case "<=": {
+                instruccion("sle $t0, $t0, $t1"); 
+                break;
+            } 
+            case ">=": {
+                instruccion("sge $t0, $t0, $t1"); 
+                break;
+            } 
+            case "==": {
+                instruccion("seq $t0, $t0, $t1"); 
+                break;
+            } 
+            case "!=": {
+                instruccion("sne $t0, $t0, $t1"); 
+                break;
+            } 
+            case "λ": {
+                instruccion("and $t0, $t0, $t1"); 
+                break;
+            } 
+            case "θ": {
+                instruccion("or $t0, $t0, $t1"); 
+                break;
+            } 
+            default:
+                instruccion("# pendiente: operador " + operador + " con floats");
+        }
+    }
+
+    /**
+     * $t0 = $t0 elevado a $t1, multiplicando en un ciclo.
+     * @Restricciones: el exponente no es negativo (lo valida el semántico); con 0 da 1.
+     */
+    private void potencia() {
+        contadorPot++;
+        String ciclo = "pot_" + contadorPot;
+        String fin = "pot_fin_" + contadorPot;
+        instruccion("li $t2, 1");
+        etiqueta(ciclo);
+        instruccion("blez $t1, " + fin);
+        instruccion("mul $t2, $t2, $t0");
+        instruccion("addi $t1, $t1, -1");
+        instruccion("j " + ciclo);
+        etiqueta(fin);
+        instruccion("move $t0, $t2");
+    }
+
+    /**
+     * Pone en un registro el valor de un operando del TAC.
+     * @Entrada: el operando (temporal, variable o literal) y el registro.
+     * @Restricciones: un float se mueve como sus 4 bytes (lw), sin convertirlo;
+     *                 un string se representa por la dirección de su texto (la).
+     */
+    private void cargar(String operando, String registro) {
+        switch (InstruccionTac.clasificar(operando)) {
+            case TEMPORAL:
+            case VARIABLE:
+                instruccion("lw " + registro + ", " + direccion(operando));
+                break;
+            case LIT_INT:
+                instruccion("li " + registro + ", " + operando);
+                break;
+            case LIT_BOOL:
+                instruccion("li " + registro + ", " + (operando.equals("true") ? 1 : 0));
+                break;
+            case LIT_CHAR:
+                instruccion("li " + registro + ", " + (int) operando.charAt(1));
+                break;
+            case LIT_FLOAT:
+                instruccion("lw " + registro + ", " + datos.agregarFloat(operando));
+                break;
+            case LIT_STRING:
+                instruccion("la " + registro + ", " + datos.agregarString(operando));
+                break;
+        }
+    }
+
+    /**
+     * Guarda un registro en la casilla de un nombre.
+     * @Entrada: el registro y el nombre destino (temporal o variable).
+     */
+    private void guardar(String registro, String nombre) {
+        instruccion("sw " + registro + ", " + direccion(nombre));
+    }
+
+    /**
+     * Dónde vive un nombre: su casilla en el marco o su etiqueta global.
+     * @Entrada: nombre de temporal, parámetro, local o global.
+     * @Salida: "-8($fp)" o "g_x".
+     */
+    private String direccion(String nombre) {
+        if (marco.esLocal(nombre)) {
+            return marco.getDesplazamiento(nombre) + "($fp)";
+        }
+        return SeccionDatos.etiquetaGlobal(nombre);
     }
 }
