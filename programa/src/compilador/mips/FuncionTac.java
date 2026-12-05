@@ -26,10 +26,18 @@ public class FuncionTac {
         this.nombre = nombre;
     }
 
+    /**
+     * Agrega un parámetro, en el orden en que se declaró.
+     * @Entrada: la línea PARAMETRO del TAC.
+     */
     public void agregarParametro(InstruccionTac parametro) {
         parametros.add(parametro);
     }
 
+    /**
+     * Agrega una instrucción al final del cuerpo.
+     * @Entrada: la instrucción del TAC.
+     */
     public void agregarInstruccion(InstruccionTac instruccion) {
         cuerpo.add(instruccion);
     }

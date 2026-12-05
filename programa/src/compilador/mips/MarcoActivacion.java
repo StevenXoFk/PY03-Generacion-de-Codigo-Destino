@@ -45,17 +45,17 @@ public class MarcoActivacion {
      *                 llaman igual, así que comparten una casilla del tamaño del mayor.
      */
     public MarcoActivacion(List<InstruccionTac> parametros, List<InstruccionTac> cuerpo) {
-        // nota mental lol: esto es para parametros, los 4 primeros se copian en los $a0..$a3 a su casilla
+        // parámetros: los 4 primeros llegan en $a0..$a3 y se copian a una casilla del marco
         for (int k = 0; k < parametros.size(); k++) {
             String nombre = parametros.get(k).getNombre();
             if (k < 4) {
                 reservar(nombre, 4);
             } else {
-                desplazamientos.put(nombre, 8 + 4 * (k - 4)); // esta formula es la que usa el generador para los parámetros 4..n XD
+                desplazamientos.put(nombre, 8 + 4 * (k - 4)); // del 5.º en adelante ya están en la pila: 8($fp), 12($fp), ...
             }
         }
         
-        // primera pasada: el tama;o maximo de cada pasada
+        // primera pasada: el tamaño máximo de cada nombre (bloques hermanos lo comparten)
         Map<String, Integer> maximos = new HashMap<>();
         for (InstruccionTac i : cuerpo) {
             if (i.getTipo() == Tipo.DECLARACION && !i.esGlobal()) {
@@ -97,10 +97,19 @@ public class MarcoActivacion {
         return desplazamientos.get(nombre);
     }
 
+    /**
+     * Indica si un nombre está en el marco (se usa con $fp) o es global (se usa con su etiqueta).
+     * @Entrada: nombre de variable, parámetro o temporal.
+     * @Salida: true si está en el marco.
+     */
     public boolean esLocal(String nombre) {
         return desplazamientos.containsKey(nombre);
     }
 
+    /**
+     * Bytes que ocupan las casillas locales; el prólogo los reserva en la pila.
+     * @Salida: el tamaño del marco en bytes.
+     */
     public int getTamano() {
         return tamano;
     }

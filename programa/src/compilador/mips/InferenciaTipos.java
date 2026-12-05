@@ -125,6 +125,8 @@ public class InferenciaTipos {
 
     /**
      * Tipo de un operando: temporal ya anotado, variable visible o literal.
+     * @Entrada: el operando y las variables visibles con su tipo.
+     * @Salida: "int", "float", "char", "string" o "bool".
      */
     private String tipoDe(String operador, Map<String, String> variables) {
         switch (InstruccionTac.clasificar(operador)) {
@@ -145,12 +147,18 @@ public class InferenciaTipos {
         }
     }
 
+    /**
+     * Indica si un nombre es un temporal del TAC (t1, t2, ...).
+     * @Entrada: el nombre, puede ser null.
+     * @Salida: true si es temporal.
+     */
     private static boolean esTemporal(String nombre) {
         return nombre != null && InstruccionTac.clasificar(nombre) == InstruccionTac.TipoOperando.TEMPORAL;
     }
 
     /**
      * Tipo de un temporal.
+     * @Entrada: el temporal, por ejemplo "t3".
      * @Salida: el tipo, o null si no es un temporal conocido.
      */
     public String tipo(String temporal) {

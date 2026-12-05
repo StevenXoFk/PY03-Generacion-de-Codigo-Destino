@@ -146,6 +146,8 @@ public class Main {
 
     /**
      * Borra el TAC y el .asm de una corrida anterior, para que con errores no quede un .asm viejo.
+     * @Entrada: rutas del _tac.txt y del .asm.
+     * @Salida: los dos archivos borrados si existían; si falla, solo avisa en consola.
      */
     private static void borrarSalidaAnterior(Path rutaTac, Path rutaAsm) {
         try {

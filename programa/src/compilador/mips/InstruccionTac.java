@@ -8,10 +8,12 @@ package compilador.mips;
  * @Objetivo: separar LectorTAC de su traducción a MIPS.
  */
 public class InstruccionTac {
+    /** Clase de instrucción del TAC; decide cómo se traduce. */
     public enum Tipo {
         INICIO_FUNCION, FIN_FUNCION, ETIQUETA, DECLARACION, PARAMETRO, PARAM, LLAMADA, RETURN, IF_GOTO, GOTO, ESCRIBIR_ARREGLO, LEER_ARREGLO, BINARIA, UNARIA, COPIA
     }
 
+    /** Clase de operando: temporal, variable o literal de algún tipo. */
     public enum TipoOperando {
         TEMPORAL, VARIABLE, LIT_INT, LIT_FLOAT, LIT_STRING, LIT_CHAR, LIT_BOOL
     }
@@ -36,6 +38,11 @@ public class InstruccionTac {
     private boolean esGlobal;
     private boolean esArreglo;
 
+    /**
+     * Crea la instrucción con lo que todas tienen; las partes se ponen con los setters.
+     * @Entrada: tipo, número de línea en el TAC y texto original.
+     * @Salida: instrucción con los demás campos vacíos.
+     */
     public InstruccionTac(Tipo tipo, int numeroLinea, String texto) {
         this.tipo = tipo;
         this.numeroLinea = numeroLinea;

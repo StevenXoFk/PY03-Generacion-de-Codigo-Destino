@@ -67,7 +67,7 @@ public class GeneradorMIPS {
 
         codigo.add("");
         etiqueta("end");
-        instruccion("li $v0, 10"); // instrucción para terminar el programa ajklshdj
+        instruccion("li $v0, 10"); // syscall 10: terminar el programa
         instruccion("syscall");
 
         List<String> asm = new ArrayList<>(datos.generar());
@@ -142,13 +142,13 @@ public class GeneradorMIPS {
      * Traduce una instrucción del TAC.
      * @Entrada: la instrucción.
      * @Salida: un comentario con el TAC original seguido de su traducción.
-     * @Restricciones: las declaraciones no generan código: ya están en el marco o en el .data.
-     *                 Las etiquetas se copian tal cual. Llamadas, return y arreglos quedan
-     *                 como comentario
+     * @Restricciones: una declaración local solo pone su casilla en 0 (las globales ya están
+     *                 en el .data). Las etiquetas se copian tal cual.
      */
     private void traducir(InstruccionTac i) {
         switch(i.getTipo()) {
             case DECLARACION:
+                ponerEnCero(i);
                 return;
             case ETIQUETA:
                 etiqueta(i.getEtiqueta());
@@ -222,19 +222,46 @@ public class GeneradorMIPS {
         }
     }
 
+    /**
+     * Agrega una instrucción al código, con sangría.
+     * @Entrada: la instrucción MIPS ya armada, por ejemplo "lw $t0, -8($fp)".
+     * @Salida: la línea queda al final del código generado.
+     */
     private void instruccion(String texto) {
         codigo.add("        " + texto);
     }
 
+    /**
+     * Agrega una etiqueta al código, sin sangría.
+     * @Entrada: nombre de la etiqueta, por ejemplo "while_1".
+     * @Salida: la línea "nombre:" al final del código generado.
+     */
     private void etiqueta(String nombre) {
         codigo.add(nombre + ":");
+    }
+
+    /**
+     * Pone en 0 una variable local al declararla, igual que las globales del .data.
+     * @Entrada: la declaración del TAC.
+     * @Salida: un sw $zero por cada casilla (una por elemento en un arreglo).
+     * @Restricciones: el 0 de 32 bits sirve para todos los tipos (0.0 en float, false en bool).
+     */
+    private void ponerEnCero(InstruccionTac i) {
+        if (i.esGlobal()) {
+            return;
+        }
+        int casillas = i.esArreglo() ? i.getCantidad() : 1;
+        int base = marco.getDesplazamiento(i.getNombre());
+        for (int k = 0; k < casillas; k++) {
+            instruccion("sw $zero, " + (base + 4 * k) + "($fp)");
+        }
     }
 
     /**
      * Calcula $t0 = $t0 op $t1 con enteros.
      * @Entrada: el operador del TAC.
      * @Restricciones: los relacionales dejan 1 o 0; λ y θ trabajan sobre bool (0 o 1).
-     *                 La división decimal (/) es de floats y llega con la fase de tipos.
+     *                 La división decimal (/) es de floats: la traduce binariaFloat().
      */
     private void operar(String operador) {
         switch (operador) {
@@ -286,7 +313,7 @@ public class GeneradorMIPS {
                 break;
             } 
             default:
-                instruccion("# pendiente: operador " + operador + " con floats");
+                instruccion("# operador no soportado con enteros: " + operador);
         }
     }
 
@@ -468,6 +495,9 @@ public class GeneradorMIPS {
      * @Entrada: el temporal destino.
      * @Restricciones: int con syscall 5 y char con syscall 12 (resultado en $v0);
      *                 float con syscall 6, que deja el valor en $f0.
+     *                 El char lee la línea completa con syscall 8 (en un espacio temporal de
+     *                 la pila) y toma su primer carácter: así el Enter no queda pendiente para
+     *                 un read de int o float que venga después. Una línea vacía se vuelve a leer.
      */
     private void leer(String destino) {
         switch(tipos.tipo(destino)) {
@@ -480,10 +510,15 @@ public class GeneradorMIPS {
                 contadorChar++;
                 String otra = "leer_char_" + contadorChar;
                 etiqueta(otra);
-                instruccion("li $v0, 12");
+                instruccion("addiu $sp, $sp, -64");    // espacio para la línea
+                instruccion("move $a0, $sp");
+                instruccion("li $a1, 64");
+                instruccion("li $v0, 8");
                 instruccion("syscall");
+                instruccion("lb $v0, 0($sp)");         // el char es el primer carácter
+                instruccion("addiu $sp, $sp, 64");
                 instruccion("li $t0, 10");
-                instruccion("beq $v0, $t0, " + otra);
+                instruccion("beq $v0, $t0, " + otra);  // línea vacía: leer otra
                 instruccion("sw $v0, " + direccion(destino));
                 return;
             default:
@@ -496,6 +531,7 @@ public class GeneradorMIPS {
     /**
      * Indica si un operando del TAC es float, según la inferencia de tipos.
      * @Entrada: temporal o variable.
+     * @Salida: true si su tipo es float.
      */
     private boolean esFloat(String op) {
         return "float".equals(tipos.tipo(op));
