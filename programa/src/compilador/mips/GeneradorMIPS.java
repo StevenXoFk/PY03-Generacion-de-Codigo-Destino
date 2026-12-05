@@ -142,13 +142,14 @@ public class GeneradorMIPS {
      * Traduce una instrucción del TAC.
      * @Entrada: la instrucción.
      * @Salida: un comentario con el TAC original seguido de su traducción.
-     * @Restricciones: las declaraciones no generan código: ya están en el marco o en el .data.
-     *                 Las etiquetas se copian tal cual. Llamadas, return y arreglos quedan
-     *                 como comentario
+     * @Restricciones: una declaración local solo pone su casilla en 0 (las globales ya están
+     *                 en el .data). Las etiquetas se copian tal cual. Llamadas, return y arreglos
+     *                 quedan como comentario
      */
     private void traducir(InstruccionTac i) {
         switch(i.getTipo()) {
             case DECLARACION:
+                ponerEnCero(i);
                 return;
             case ETIQUETA:
                 etiqueta(i.getEtiqueta());
@@ -228,6 +229,23 @@ public class GeneradorMIPS {
 
     private void etiqueta(String nombre) {
         codigo.add(nombre + ":");
+    }
+
+    /**
+     * Pone en 0 una variable local al declararla, igual que las globales del .data.
+     * @Entrada: la declaración del TAC.
+     * @Salida: un sw $zero por cada casilla (una por elemento en un arreglo).
+     * @Restricciones: el 0 de 32 bits sirve para todos los tipos (0.0 en float, false en bool).
+     */
+    private void ponerEnCero(InstruccionTac i) {
+        if (i.esGlobal()) {
+            return;
+        }
+        int casillas = i.esArreglo() ? i.getCantidad() : 1;
+        int base = marco.getDesplazamiento(i.getNombre());
+        for (int k = 0; k < casillas; k++) {
+            instruccion("sw $zero, " + (base + 4 * k) + "($fp)");
+        }
     }
 
     /**
