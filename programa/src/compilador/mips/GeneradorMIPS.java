@@ -67,7 +67,7 @@ public class GeneradorMIPS {
 
         codigo.add("");
         etiqueta("end");
-        instruccion("li $v0, 10"); // instrucción para terminar el programa ajklshdj
+        instruccion("li $v0, 10"); // syscall 10: terminar el programa
         instruccion("syscall");
 
         List<String> asm = new ArrayList<>(datos.generar());
@@ -143,8 +143,7 @@ public class GeneradorMIPS {
      * @Entrada: la instrucción.
      * @Salida: un comentario con el TAC original seguido de su traducción.
      * @Restricciones: una declaración local solo pone su casilla en 0 (las globales ya están
-     *                 en el .data). Las etiquetas se copian tal cual. Llamadas, return y arreglos
-     *                 quedan como comentario
+     *                 en el .data). Las etiquetas se copian tal cual.
      */
     private void traducir(InstruccionTac i) {
         switch(i.getTipo()) {
@@ -223,10 +222,20 @@ public class GeneradorMIPS {
         }
     }
 
+    /**
+     * Agrega una instrucción al código, con sangría.
+     * @Entrada: la instrucción MIPS ya armada, por ejemplo "lw $t0, -8($fp)".
+     * @Salida: la línea queda al final del código generado.
+     */
     private void instruccion(String texto) {
         codigo.add("        " + texto);
     }
 
+    /**
+     * Agrega una etiqueta al código, sin sangría.
+     * @Entrada: nombre de la etiqueta, por ejemplo "while_1".
+     * @Salida: la línea "nombre:" al final del código generado.
+     */
     private void etiqueta(String nombre) {
         codigo.add(nombre + ":");
     }
@@ -252,7 +261,7 @@ public class GeneradorMIPS {
      * Calcula $t0 = $t0 op $t1 con enteros.
      * @Entrada: el operador del TAC.
      * @Restricciones: los relacionales dejan 1 o 0; λ y θ trabajan sobre bool (0 o 1).
-     *                 La división decimal (/) es de floats y llega con la fase de tipos.
+     *                 La división decimal (/) es de floats: la traduce binariaFloat().
      */
     private void operar(String operador) {
         switch (operador) {
@@ -304,7 +313,7 @@ public class GeneradorMIPS {
                 break;
             } 
             default:
-                instruccion("# pendiente: operador " + operador + " con floats");
+                instruccion("# operador no soportado con enteros: " + operador);
         }
     }
 
@@ -522,6 +531,7 @@ public class GeneradorMIPS {
     /**
      * Indica si un operando del TAC es float, según la inferencia de tipos.
      * @Entrada: temporal o variable.
+     * @Salida: true si su tipo es float.
      */
     private boolean esFloat(String op) {
         return "float".equals(tipos.tipo(op));
