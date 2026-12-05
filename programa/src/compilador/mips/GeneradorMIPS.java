@@ -486,6 +486,9 @@ public class GeneradorMIPS {
      * @Entrada: el temporal destino.
      * @Restricciones: int con syscall 5 y char con syscall 12 (resultado en $v0);
      *                 float con syscall 6, que deja el valor en $f0.
+     *                 El char lee la línea completa con syscall 8 (en un espacio temporal de
+     *                 la pila) y toma su primer carácter: así el Enter no queda pendiente para
+     *                 un read de int o float que venga después. Una línea vacía se vuelve a leer.
      */
     private void leer(String destino) {
         switch(tipos.tipo(destino)) {
@@ -498,10 +501,15 @@ public class GeneradorMIPS {
                 contadorChar++;
                 String otra = "leer_char_" + contadorChar;
                 etiqueta(otra);
-                instruccion("li $v0, 12");
+                instruccion("addiu $sp, $sp, -64");    // espacio para la línea
+                instruccion("move $a0, $sp");
+                instruccion("li $a1, 64");
+                instruccion("li $v0, 8");
                 instruccion("syscall");
+                instruccion("lb $v0, 0($sp)");         // el char es el primer carácter
+                instruccion("addiu $sp, $sp, 64");
                 instruccion("li $t0, 10");
-                instruccion("beq $v0, $t0, " + otra);
+                instruccion("beq $v0, $t0, " + otra);  // línea vacía: leer otra
                 instruccion("sw $v0, " + direccion(destino));
                 return;
             default:
