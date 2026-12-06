@@ -25,6 +25,7 @@ public class Expr {
     private Expr indice;
     // true si la expresión es una llamada a función o un ++/-- (puede ir sola como sentencia)
     private boolean llamadaOIncremento = false;
+    private boolean literalNegativo = false;
 
     /**
      * Crea una expresión sin lugar ni código.
@@ -79,4 +80,13 @@ public class Expr {
      * @Restricciones: se usa desde las acciones de llamada_funcion y expr_incremento.
      */
     public void marcarLlamadaOIncremento() { this.llamadaOIncremento = true; }
+
+    public boolean isLiteralNegativo() { return literalNegativo; }
+    /**
+     * Marca la expresión como literal negativo.
+     * @Entrada: ninguna.
+     * @Salida: la expresión queda marcada.
+     * @Restricciones: la pone GeneradorTAC.unaria al crear el negativo de un literal.
+     */
+    public void marcarLiteralNegativo() { this.literalNegativo = true; }
 }

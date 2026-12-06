@@ -38,6 +38,10 @@ public final class Semantico {
     // Funciones que tienen al menos un return (se llena en la pasada 2)
     private static List<Simbolo> funcionesConReturn = new ArrayList<>();
 
+    // Posiciones de las variables que ya recibieron valor (se llena en la pasada 2)
+    private static List<Long> inicializadas = new ArrayList<>();
+    private static String variableFor = null;
+
     private Semantico() { }
 
     /**
@@ -48,6 +52,7 @@ public final class Semantico {
     public static void iniciar(TablaSimbolos global) {
         tablaGlobal = global;
         funcionesConReturn.clear();
+        inicializadas.clear();
     }
 
     /**
@@ -58,6 +63,7 @@ public final class Semantico {
     public static void reiniciar() {
         tablaGlobal = null;
         funcionesConReturn.clear();
+        inicializadas.clear();
     }
 
     /**
@@ -107,6 +113,27 @@ public final class Semantico {
     }
 
     /**
+     * Marca una variable como inicializada.
+     * @Entrada: símbolo de la variable.
+     * @Salida: su posición queda en la lista.
+     */
+    private static void marcarInicializada(Simbolo s) {
+        inicializadas.add(s.getPosicion());
+    }
+
+    /**
+     * Indica si una variable ya tiene valor.
+     * @Entrada: símbolo de la variable.
+     * @Salida: true si ya recibió valor, o si es parámetro o arreglo.
+     */
+    private static boolean estaInicializada(Simbolo s) {
+        if (s.getCategoria() != Simbolo.Categoria.VARIABLE) {
+            return true;
+        }
+        return inicializadas.contains(s.getPosicion());
+    }
+
+    /**
      * Tipo de un símbolo resuelto.
      * @Entrada: símbolo (puede ser null).
      * @Salida: su tipo, o "error" si no hay símbolo.
@@ -133,6 +160,11 @@ public final class Semantico {
         if (variable.getCategoria() == Simbolo.Categoria.ARREGLO) {
             ErrorReporter.semantico("'" + nombre + "' es un arreglo; use un elemento con " + nombre + " ʃ: indice :ʅ", columna, linea);
             return Expr.ERROR;
+        }
+
+        // Debe tener valor antes de usarse
+        if (!estaInicializada(variable)) {
+            ErrorReporter.semantico("La variable '" + nombre + "' se usa sin inicializar", columna, linea);
         }
         return variable.getTipo();
     }
@@ -171,6 +203,16 @@ public final class Semantico {
             case "λ":
             case "θ":
                 return logica(a.getTipo(), op, b.getTipo(), linea, columna);
+            
+            // Potencia
+            case "pot":
+                String tipo = aritmetica(a.getTipo(), op, b.getTipo(), linea, columna);
+                if (!Expr.ERROR.equals(tipo) && b.isLiteralNegativo()) {
+                    ErrorReporter.semantico("El exponente de 'pot' no puede ser negativo",
+                    b.getColumna(), b.getLinea());
+                    return Expr.ERROR;
+                }
+                return tipo;
 
             // Aritméticos: + - * / // mod pot
             default:
@@ -237,7 +279,7 @@ public final class Semantico {
      * @Entrada: tipo de cada operando, operador y posición del operador.
      * @Salida: tipo del resultado o "error".
      * @Restricciones: tipado estricto, no se mezclan int y float.
-     *                 + - * aceptan dos int o dos float; / igual pero siempre da float;
+     *                 + - * aceptan dos int o dos float; / solo dos float;
      *                 // mod pot solo aceptan dos int.
      */
     private static String aritmetica(String tipoA, String op, String tipoB, int linea, int columna) {
@@ -262,8 +304,12 @@ public final class Semantico {
             return Expr.ERROR;
         }
 
-        // La división decimal siempre da float
+        // La división decimal solo acepta float
         if (op.equals("/")) {
+            if (!ambosFloat) {
+                ErrorReporter.semantico("El operador '/' solo acepta float, se recibió " + tipoA + " y " + tipoB, columna, linea);
+                return Expr.ERROR;
+            }
             return "float";
         }
         return tipoA;
@@ -320,6 +366,11 @@ public final class Semantico {
         if (!tipo.equals("int") && !tipo.equals("float")) {
             ErrorReporter.semantico("El operador '" + op + "' solo se aplica a int o float, '" + nombre + "' es " + tipo, columna, linea);
             return Expr.ERROR;
+        }
+
+        // Debe tener valor antes de usarse
+        if (!estaInicializada(variable)) {
+            ErrorReporter.semantico("La variable '" + nombre + "' se usa sin inicializar", columna, linea);
         }
         return tipo;
     }
@@ -419,13 +470,17 @@ public final class Semantico {
         }
         // usarVariable ya reporta si no existe o si es una función
         Simbolo destino = usarVariable(nombre, linea, columna);
-        if (destino == null || Expr.esError(valor)) {
+        if (destino == null) {
             return;
         }
-
-        // Un arreglo completo no se asigna, solo sus elementos
+        marcarInicializada(destino);
         if (destino.getCategoria() == Simbolo.Categoria.ARREGLO) {
-            ErrorReporter.semantico("'" + nombre + "' es un arreglo; asigne a un elemento con " + nombre + " ʃ: indice :ʅ", columna, linea);
+            ErrorReporter.semantico("'" + nombre + "' es un arreglo, asigne a un elemento con " + nombre + " ʃ: indice :ʅ"
+                , columna, linea);
+                return;
+        }
+
+        if (Expr.esError(valor)) {
             return;
         }
 
@@ -457,7 +512,13 @@ public final class Semantico {
      * @Restricciones: si no hay valor o el valor ya tiene error, no se reporta nada.
      */
     public static void declaracion(Simbolo simbolo, Expr valor) {
-        if (!esSegundaPasada() || valor == null || Expr.esError(valor)) {
+        if (!esSegundaPasada()) {
+            return;
+        }
+        if (valor != null) {
+            marcarInicializada(simbolo);
+        }
+        if (valor == null || Expr.esError(valor)) {
             return;
         }
         if (!compatible(simbolo.getTipo(), valor.getTipo())) {
@@ -543,7 +604,7 @@ public final class Semantico {
     /**
      * Tercera sección del for cuando es una expresión (no una asignación).
      * @Entrada: expresión de la actualización.
-     * @Salida: error si no es numérica.
+     * @Salida: error si no es numérica o si su tipo no coincide con la variable del for.
      * @Restricciones: acepta operaciones algebraicas (indicación del profesor), por ejemplo
      *                 i++ o i + b * 3; el resultado debe ser int o float. El error se ubica en
      *                 la posición de la expresión.
@@ -558,7 +619,32 @@ public final class Semantico {
         if (!tipo.equals("int") && !tipo.equals("float")) {
             ErrorReporter.semantico("La actualización del for debe ser numérica (int o float), se recibió " + tipo,
                     actualizacion.getColumna(), actualizacion.getLinea());
+                    return;
         }
+
+        if (!actualizacion.isLlamadaOIncremento() && variableFor != null){
+            long pos = TablaSimbolos.posicion(actualizacion.getLinea(),actualizacion.getColumna());
+            TablaSimbolos alcance = tablaGlobal.tablaMasInterna(pos);
+            if (alcance == null) {
+                alcance = tablaGlobal;
+            }
+            Simbolo variable = alcance.buscarAntesDe(variableFor, pos);
+            if (variable != null && !variable.getTipo().equals(tipo)) {
+                ErrorReporter.semantico("La actualización del for da " + tipo + ", pero '" + variableFor
+                + "' es " + variable.getTipo(), actualizacion.getColumna(), actualizacion.getLinea());
+            }
+        }
+    }
+
+    /**
+     * Guarda la variable del inicio del for.
+     * @Entrada: nombre de la variable declarada o asignada en el inicio del for.
+     * @Salida: queda guardada para la actualización de ese mismo for.
+     * @Restricciones: el parser reduce inicio → condición → actualización, así que la
+     *                 actualización siempre corresponde al último inicio guardado.
+     */
+    public static void inicioFor(String variable) {
+        variableFor = variable;
     }
 
     /**
@@ -678,6 +764,7 @@ public final class Semantico {
         if (variable == null) {
             return;
         }
+        marcarInicializada(variable);
 
         // No en un arreglo completo
         if (variable.getCategoria() == Simbolo.Categoria.ARREGLO) {
@@ -747,7 +834,7 @@ public final class Semantico {
         for (Simbolo simbolo : tabla.getSimbolos()) {
             String nombre = simbolo.getLexema();
 
-            // Redeclarado en esta misma tabla (la marca la puso TablaSimbolos.agregar)
+            // Redeclarado (marca puesta en GestorTablas.cerrarGlobal)
             if (simbolo.isRedeclarada()) {
                 int lineaPrimera = simbolo.getPrimeraDeclaracion().getLinea();
                 ErrorReporter.semantico("Redeclaración de '" + nombre + "' (primera declaración en la línea " + lineaPrimera + ")",
