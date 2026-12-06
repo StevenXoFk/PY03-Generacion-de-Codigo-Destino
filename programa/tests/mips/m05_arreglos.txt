@@ -1,0 +1,35 @@
+| Prueba 5: arreglos globales y locales, inicialización, índices calculados y recorridos
+val int primos ʃ: 5 :ʅ Ͱ ¿: 2, 3, 5, 7, 11 :? »
+val float temps ʃ: 3 :ʅ Ͱ ¿: -1.5, 20.25, 30.0 :? »
+
+int suma_primos є: :э ¿:
+	val int s Ͱ 0 »
+	for є: val int i Ͱ 0 » ʃ: i :ʅ < ʃ: 5 :ʅ » i++ :э ¿:
+		s Ͱ s + primos ʃ: i :ʅ »
+	:?
+	return s »
+:?
+
+void principal є::э ¿:
+	val int s Ͱ suma_primos є: :э »
+	write є: s :э »
+	write є: primos ʃ: 4 :ʅ :э »
+	write є: temps ʃ: 0 :ʅ :э »
+
+	val int cuad ʃ: 5 :ʅ »
+	for є: val int i Ͱ 0 » ʃ: i :ʅ < ʃ: 5 :ʅ » i++ :э ¿:
+		cuad ʃ: i :ʅ Ͱ i * i »
+	:?
+	for є: val int j Ͱ 0 » ʃ: j :ʅ < ʃ: 5 :ʅ » j++ :э ¿:
+		write є: cuad ʃ: j :ʅ :э »
+	:?
+
+	val int k Ͱ 1 »
+	write є: cuad ʃ: k + 2 :ʅ :э »
+	primos ʃ: 0 :ʅ Ͱ primos ʃ: 1 :ʅ * 100 »
+	write є: primos ʃ: 0 :ʅ :э »
+
+	val int neg ʃ: 2 :ʅ Ͱ ¿: -4, 9 :? »
+	val int total Ͱ neg ʃ: 0 :ʅ + neg ʃ: 1 :ʅ »
+	write є: total :э »
+:?

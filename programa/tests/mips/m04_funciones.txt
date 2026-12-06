@@ -1,0 +1,63 @@
+| Prueba 4: funciones, parámetros (más de 4), recursión, globales y llamadas anidadas
+val int contador Ͱ 0 »
+
+int factorial є: int n :э ¿:
+	if є: ʃ: n :ʅ <= ʃ: 1 :ʅ :э ¿:
+		return 1 »
+	:?
+	val int resto Ͱ factorial є: n - 1 :э »
+	return n * resto »
+:?
+
+int fib є: int n :э ¿:
+	if є: ʃ: n :ʅ < ʃ: 2 :ʅ :э ¿:
+		return n »
+	:?
+	return fib є: n - 1 :э + fib є: n - 2 :э »
+:?
+
+int suma6 є: int a, int b, int c, int d, int e, int f :э ¿:
+	return a + b + c + d + e + f »
+:?
+
+float promedio2 є: float x, float y :э ¿:
+	return є: x + y :э / 2.0 »
+:?
+
+bool es_par є: int n :э ¿:
+	return ʃ: n mod 2 :ʅ == ʃ: 0 :ʅ »
+:?
+
+char inicial є: :э ¿:
+	return 'M' »
+:?
+
+int contar є: :э ¿:
+	contador++ »
+	return contador »
+:?
+
+void principal є::э ¿:
+	val int r Ͱ factorial є: 6 :э »
+	write є: r :э »
+	r Ͱ fib є: 12 :э »
+	write є: r :э »
+	r Ͱ suma6 є: 1, 2, 3, 4, 5, 6 :э »
+	write є: r :э »
+	r Ͱ factorial є: factorial є: 3 :э :э »
+	write є: r :э »
+	val float p Ͱ promedio2 є: 3.0, 4.5 :э »
+	write є: p :э »
+	val bool b Ͱ es_par є: 10 :э »
+	write є: b :э »
+	b Ͱ es_par є: 7 :э »
+	write є: b :э »
+	val char c Ͱ inicial є: :э »
+	b Ͱ ʃ: c :ʅ == ʃ: 'M' :ʅ »
+	write є: b :э »
+	contar є: :э »
+	contar є: :э »
+	r Ͱ contar є: :э »
+	write є: r :э »
+	write є: contador :э »
+:?

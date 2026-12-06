@@ -1,0 +1,57 @@
+| Prueba 3: if / elif / else, while, for, break y ciclos anidados
+int clasificar є: int n :э ¿:
+	if є: ʃ: n :ʅ < ʃ: 0 :ʅ :э ¿:
+		return -1 »
+	:? elif є: ʃ: n :ʅ == ʃ: 0 :ʅ :э ¿:
+		return 0 »
+	:? elif є: ʃ: n :ʅ < ʃ: 10 :ʅ :э ¿:
+		return 1 »
+	:? else ¿:
+		return 2 »
+	:?
+:?
+
+void principal є::э ¿:
+	val int k Ͱ clasificar є: -4 :э »
+	write є: k :э »
+	k Ͱ clasificar є: 0 :э »
+	write є: k :э »
+	k Ͱ clasificar є: 5 :э »
+	write є: k :э »
+	k Ͱ clasificar є: 50 :э »
+	write є: k :э »
+
+	write є: "while:" :э »
+	val int i Ͱ 1 »
+	while є: ʃ: i :ʅ <= ʃ: 3 :ʅ :э ¿:
+		write є: i :э »
+		i++ »
+	:?
+
+	write є: "for:" :э »
+	for є: val int j Ͱ 10 » ʃ: j :ʅ > ʃ: 0 :ʅ » j Ͱ j - 4 :э ¿:
+		write є: j :э »
+	:?
+
+	write є: "break en while:" :э »
+	val int n Ͱ 0 »
+	while є: true :э ¿:
+		n++ »
+		if є: ʃ: n :ʅ == ʃ: 4 :ʅ :э ¿:
+			break »
+		:?
+	:?
+	write є: n :э »
+
+	write є: "break en for anidado:" :э »
+	val int pares Ͱ 0 »
+	for є: val int f Ͱ 0 » ʃ: f :ʅ < ʃ: 3 :ʅ » f++ :э ¿:
+		for є: val int g Ͱ 0 » ʃ: g :ʅ < ʃ: 100 :ʅ » g++ :э ¿:
+			if є: ʃ: g :ʅ == ʃ: 2 :ʅ :э ¿:
+				break »
+			:?
+			pares++ »
+		:?
+	:?
+	write є: pares :э »
+:?

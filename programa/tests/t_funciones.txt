@@ -55,6 +55,12 @@ void principal є::э ¿:
 	contar є: :э »
 	contar є: :э »
 	r_despues Ͱ triple є: 7 :э »
+	write є: r_fact :э »
+	write є: r_fib :э »
+	write є: r_anidada :э »
+	write є: r_seis :э »
+	write є: contador :э »
+	write є: r_despues :э »
 :?
 
 int triple є: int x :э ¿:
