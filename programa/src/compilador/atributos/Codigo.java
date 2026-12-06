@@ -75,21 +75,4 @@ public class Codigo {
     public boolean estaVacio() {
         return lineas.isEmpty();
     }
-
-    /**
-     * Cambia el inicio de la primera línea que empieza con un prefijo.
-     * @Entrada: prefijo a buscar y su reemplazo.
-     * @Salida: este mismo Codigo.
-     * @Restricciones: solo cambia una línea (la declaración); el resto de la línea queda igual.
-     * Así una variable llamada local_x no ve cambiada también su asignación.
-     */
-    public Codigo reemplazarPrefijo(String prefijo, String nuevo) {
-        for (int i = 0; i < lineas.size(); i++) {
-            if (lineas.get(i).startsWith(prefijo)) {
-                lineas.set(i, nuevo + lineas.get(i).substring(prefijo.length()));
-                return this;   // solo la primera
-            }
-        }
-        return this;
-    }
 }

@@ -36,7 +36,6 @@ public class GeneradorTAC {
 
     private static int temporales = 0;
     private static int etiquetas = 0;
-    private static String variableFor = null;
 
     /**
      * Reinicia los contadores al empezar cada pasada.
@@ -186,7 +185,6 @@ public class GeneradorTAC {
         c.agregar(codigoDe(a));
         if (op.equals("-")) {
             c.agregar(instr(t + " = -" + lugarDe(a)));
-            e.marcarLiteralNegativo();
         } else {
             c.agregar(instr(t + " = " + op + " " + lugarDe(a)));
         }
@@ -265,31 +263,6 @@ public class GeneradorTAC {
         return e;
     }
 
-    /**
-     * Guarda la variable del inicio del for.
-     * @Entrada: nombre de la variable declarada o asignada en el inicio del for.
-     * @Salida: queda guardada para la actualización de ese mismo for.
-     * @Restricciones: el parser reduce inicio → condición → actualización, así que la
-     *                 actualización siempre corresponde al último inicio guardado.
-     */
-    public static void inicioFor(String variable) {
-        variableFor = variable;
-    }
-
-    /**
-     * Actualización del for cuando es una expresión (no una asignación).
-     * @Entrada: la expresión de la actualización.
-     * @Salida: su código; si no es ++, -- ni una llamada, se agrega variableFor = resultado.
-     * @Restricciones: i++ e i-- ya actualizan la variable; asignarles su valor la desharía.
-     */
-    public static Codigo actualizacionFor(Expr e) {
-        Codigo c = Codigo.vacio().agregar(codigoDe(e));
-        if (!e.isLlamadaOIncremento() && variableFor != null) {
-            c.agregar(instr(variableFor + " = " + lugarDe(e)));
-        }
-        return c;
-    }
-
     // ---------------------------------------------------------------------------------
     // Sentencias
     // ---------------------------------------------------------------------------------
@@ -337,14 +310,10 @@ public class GeneradorTAC {
      * @Salida: código de la inicialización.
      */
     public static Codigo declaracion(Simbolo simbolo, Expr valor) {
-        if (simbolo == null) {
+        if (simbolo == null || valor == null) {
             return Codigo.vacio();
         }
-        Codigo c = Codigo.vacio().agregar(lineaDeclaracion(simbolo));
-        if (valor != null) {
-            c.agregar(asignacion(simbolo.getLexema(), valor));
-        }
-        return c;
+        return asignacion(simbolo.getLexema(), valor);
     }
 
     /**
@@ -358,11 +327,7 @@ public class GeneradorTAC {
      */
     public static Codigo creacionArreglo(Simbolo simbolo, List<Expr> valores) {
         Codigo c = Codigo.vacio();
-        if (simbolo == null) {
-            return c;
-        }
-        c.agregar(lineaDeclaracion(simbolo));
-        if (valores == null) {
+        if (simbolo == null || valores == null) {
             return c;
         }
         for (int k = 0; k < valores.size(); k++) {
@@ -578,33 +543,5 @@ public class GeneradorTAC {
                 w.newLine();
             }
         }
-    }
-
-    /**
-     * Línea que anuncia una declaración (D2).
-     * @Entrada: símbolo declarado.
-     * @Salida: "    local_int x" o "    local_int_array a, 5".
-     * @Restricciones: siempre sale local_; declaracionGlobal la cambia a global_.
-     */
-    private static String lineaDeclaracion(Simbolo simbolo) {
-        String linea = "local_" + simbolo.getTipo();
-        if (simbolo.getCategoria() == Simbolo.Categoria.ARREGLO) {
-            linea += "_array " + simbolo.getLexema() + ", " + simbolo.getDimension();
-        } else {
-            linea += " " + simbolo.getLexema();
-        }
-        return instr(linea);
-    }
-
-    /**
-     * Marca como global una declaración hecha al nivel del programa (D2).
-     * @Entrada: código de la declaración (con su línea local_).
-     * @Salida: el mismo código con global_ en vez de local_.
-     */
-    public static Codigo declaracionGlobal(Codigo codigo) {
-        if (codigo == null) {
-            return Codigo.vacio();
-        }
-        return codigo.reemplazarPrefijo(instr("local_"), instr("global_"));
     }
 }

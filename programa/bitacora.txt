@@ -1,50 +1,40 @@
-Bitácora del Proyecto 3 - Generación de Código Destino (MIPS)
-Generada con git log del repositorio https://github.com/StevenXoFk/PY03-Generacion-de-Codigo-Destino
+Bitácora del Proyecto 2 - Análisis Semántico y Generación de Código Intermedio
+Generada con git log del repositorio https://github.com/StevenXoFk/PY02-Analisis-semantico-y-generacion-de-codigo-intermedio
 Rama: dev. Del commit más reciente al más antiguo.
-Formato: commit | autor | coautores | fecha y hora | mensaje
+Formato: commit | autor | fecha y hora | mensaje
 
-8eccef9 | Elian Trejos Quirós | - | 2026-12-04 23:45 | Merge pull request #11 from StevenXoFk/fix/locales-en-cero
-ed766ad | Elian Trejos | - | 2026-12-04 23:43 | Documentación interna: javadocs faltantes y limpieza de comentarios
-aa03372 | Elian Trejos | - | 2026-12-04 23:21 | TAC: declaracionGlobal solo cambia la línea de la declaración
-506ab85 | Elian Trejos | - | 2026-12-04 21:36 | MIPS: read de char lee la linea completa para que el Enter no afecte al siguiente read
-6f041cd | Elian Trejos | - | 2026-12-04 20:35 | MIPS: las variables locales empiezan en 0 al declararse, igual que las globales
-e0d3498 | Angelo Piedra | - | 2026-12-03 04:22 | Merge pull request #10 from StevenXoFk/feature/mips-main
-baddf6a | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 04:21 | Main: generar salida/<nombre>.asm después del TAC, con ruta opcional y sin .asm si hay errores
-b9a60aa | Angelo Piedra | - | 2026-12-03 04:02 | Merge pull request #9 from StevenXoFk/feature/mips-es
-0721142 | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 04:02 | Pruebas: t_float con aritmética, comparaciones, arreglo, parámetros y retorno float
-3095c2c | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 04:01 | MIPS: strings del .data sin tildes ni eñes para que QtSpim los imprima bien
-580e7d9 | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 04:01 | MIPS: operaciones y comparaciones float en el coprocesador 1, read de char que salta el Enter
-2e50d5c | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 02:45 | Pruebas: t_es con write y read de todos los tipos
-8a0f367 | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 02:44 | MIPS: write y read por tipo con syscalls (int, float, string, bool, char)
-9a7eb4d | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 02:44 | MIPS: InferenciaTipos deduce el tipo de cada temporal del TAC
-602baaa | Angelo Piedra | - | 2026-12-03 01:35 | Merge pull request #8 from StevenXoFk/feature/mips-funciones
-0e5b432 | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 01:35 | Pruebas: t_arreglos con arreglos globales, locales y en recursión
-98198c0 | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 01:33 | MIPS: arreglos globales y locales con base + índice*4 (sll 2)
-3f843b3 | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 01:08 | Pruebas: t_funciones con recursión, llamadas anidadas y 6 parámetros
-0e95d02 | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 01:07 | MIPS: llamadas con param pendientes, \-\ y pila, return por \ y recursión
-16ae3fc | Angelo Piedra | - | 2026-12-03 00:16 | Merge pull request #7 from StevenXoFk/feature/mips-traduccion
-825d33c | Angelo Piedra | Elian Trejos Quirós | 2026-12-03 00:14 | MIPS: traducir copias, aritmética entera, relacionales, lógicos, pot y saltos
-e1df7e1 | Angelo Piedra | - | 2026-12-02 20:06 | Merge pull request #6 from StevenXoFk/feature/mips-marco
-6ed1f96 | Angelo Piedra | Elian Trejos Quirós | 2026-12-02 20:03 | MIPS: GeneradorMIPS arma el programa con main, prólogo y epílogo de cada función
-6be8151 | Angelo Piedra | Elian Trejos Quirós | 2026-12-02 04:13 | MIPS: SeccionDatos arma el .data con globales y literales float/string sin repetir
-4427321 | Angelo Piedra | Elian Trejos Quirós | 2026-12-02 03:40 | MIPS: MarcoActivacion calcula el desplazamiento de parámetros, locales y temporales respecto a $fp
-ea04f5a | Angelo Piedra | - | 2026-12-02 01:13 | Merge pull request #5 from StevenXoFk/feature/tac-declaraciones
-60d0ec2 | Angelo Piedra | - | 2026-12-02 01:12 | TAC: emitir líneas de declaración global_/local_
-3139e4b | Angelo Piedra | - | 2026-12-02 01:12 | Codigo: reemplazar el prefijo de una línea
-b80ec31 | Angelo Piedra | - | 2026-12-02 00:33 | Merge pull request #4 from StevenXoFk/feature/mips-estructura
-62c65fa | Angelo Piedra | - | 2026-12-02 00:26 | MIPS: FuncionTac representa una función del TAC (FuncionTac.java) MIPS: ProgramaTac separa el código global de las funciones (ProgramaTac.java)
-5102482 | Angelo Piedra | - | 2026-12-01 03:21 | Merge pull request #3 from StevenXoFk/feature/mips-base
-dc4b57b | Angelo Piedra | - | 2026-12-01 03:19 | MIPS: LectorTac clasifica las líneas del TAC por forma
-9cd68e0 | Angelo Piedra | - | 2026-12-01 00:53 | Mejorar la detección de literales en InstruccionTac para LIT_CHAR y LIT_STRING
-7ec7c91 | Angelo Piedra | - | 2026-11-30 15:38 | MIPS: clase InstruccionTAC para representar una línea del TAC
-6fba3a1 | Angelo Piedra | - | 2026-11-30 14:11 | Merge pull request #2 from StevenXoFk/fix/correcciones-p2
-264043d | Angelo Piedra | - | 2026-11-30 14:10 | Semántico: mejorar la validación de asignaciones a arreglos y reportar errores adecuadamente
-91a8ed7 | Angelo Piedra | - | 2026-11-30 13:52 | Semántico: el exponente de pot no puede ser un literal negativo
-d59743f | Angelo Piedra | - | 2026-11-28 17:44 | TAC: la actualización algebraica del for se asigna a su variable
-2d50db4 | Angelo Piedra | - | 2026-11-28 17:15 | Semántico: ajustar la búsqueda de símbolos para considerar el alcance padre si es nulo
-f4b5484 | Angelo Piedra | - | 2026-11-28 17:05 | Semántico: la redeclaración en alcance externo solo considera declaraciones anteriores.
-5ff7a08 | Elian Trejos Quirós | - | 2026-11-26 10:11 | Merge pull request #1 from StevenXoFk/feature/correcciones-semantico
-11743ce | Elian Trejos | - | 2026-11-25 17:02 | Semántico: la división decimal solo acepta float
-c5d52f2 | Elian Trejos | - | 2026-11-25 16:40 | Semántico: reportar uso de variables sin inicializar
-7aa11df | Elian Trejos | - | 2026-11-25 15:27 | Semántico: reportar redeclaración cuando un nombre ya existe en un alcance externo
-1ef6959 | Angelo Piedra | - | 2026-11-21 13:30 | Se subio los archivos del proyecto anterior
+7f5dbe0 | Angelo Piedra | 2026-11-09 18:48 | Se creo la documentacion del proyecto
+8a2bed9 | Angelo Piedra | 2026-11-09 18:23 | Se elimino el documento del proyecto anterior
+1e0a000 | Angelo Piedra | 2026-11-09 18:22 | Se elimino archivos de prueba que no son necesarios y se agregaron unos de prueba para mostrar los errores lexicos, sintacticos, semanticos y un caso el cual compila exitosamente
+d1b99bb | Angelo Piedra | 2026-11-08 14:39 | feat: add formatting lines to token and symbol reports for better readability
+69c6f16 | Angelo Piedra | 2026-11-08 01:46 | Merge pull request #7 from StevenXoFk/feature/tac
+067d303 | Angelo Piedra | 2026-11-08 01:41 | feat: generador de código de tres direcciones
+d8314b1 | Elian Trejos Quirós | 2026-11-08 00:21 | Merge pull request #6 from StevenXoFk/feature/semantico
+1f031c7 | Elian Trejos | 2026-11-08 00:17 | feat: validacion de la actualizacion del for y de expresiones usadas como sentencia
+0322080 | Elian Trejos | 2026-11-07 22:46 | feat: validacion de llamadas, return obligatorio y codigo inalcanzable
+05a8d0f | Elian Trejos Quirós | 2026-11-07 18:11 | Merge pull request #5 from StevenXoFk/feature/semantico
+d59e0c7 | Elian Trejos | 2026-11-07 17:59 | feat: validacion de arreglos en creacion, acceso, asignacion y uso como valor
+f0c08fb | Elian Trejos | 2026-11-07 16:22 | feat: validacion de read y write e igualdad sin string
+4e7632b | Elian Trejos | 2026-11-07 15:14 | feat: validacion de break solo dentro de while o for
+55b7aef | Elian Trejos | 2026-11-07 02:16 | feat: validacion de incremento y decremento solo en variables int o float
+7250732 | Elian Trejos | 2026-11-07 01:59 | feat: validacion de condiciones bool en if, elif, while y for
+dc626e4 | Angelo Piedra | 2026-11-07 00:57 | Merge pull request #4 from StevenXoFk/feature/semantico
+4d5d000 | Angelo Piedra | 2026-11-07 00:56 | refactor: tabla de símbolos más simple
+6e1673b | Elian Trejos | 2026-11-06 23:50 | feat: validacion de tipos en operadores logicos
+807a68b | Elian Trejos | 2026-11-06 21:55 | feat: validacion de tipos en operadores relacionales
+5a4ce86 | Elian Trejos | 2026-11-05 23:48 | feat: validacion de operadores aritmeticos y nombres mas claros en Semantico
+a3997e3 | Elian Trejos | 2026-11-05 19:02 | feat: validacion de tipos en asignaciones y creaciones con valor
+5882beb | Elian Trejos | 2026-11-05 17:37 | feat: ubicacion primero en el formato de errores
+36aab61 | Elian Trejos | 2026-11-05 10:53 | feat: validacion de redeclaraciones en el mismo alcance
+61de991 | Elian Trejos | 2026-11-05 09:54 | feat(semantico): declaracion antes de uso
+292c106 | Angelo Piedra | 2026-11-05 01:55 | Merge pull request #3 from StevenXoFk/feature/contrato
+49a1376 | Angelo Piedra | 2026-11-05 01:54 | Merge branch 'feature/contrato' of https://github.com/StevenXoFk/PY02-Analisis-semantico-y-generacion-de-codigo-intermedio into feature/contrato
+7c70cf7 | Angelo Piedra | 2026-11-05 01:50 | feat: esqueleto del generador de código intermedio
+eb870a6 | Angelo Piedra | 2026-11-05 01:49 | feat: contrato semántica/TAC y análisis en dos pasadas
+c6fb0c6 | Angelo Piedra | 2026-11-05 01:50 | feat: esqueleto del generador de código intermedio
+5f318a2 | Angelo Piedra | 2026-11-05 01:49 | feat: contrato semántica/TAC y análisis en dos pasadas
+7d0fd6b | Elian Trejos Quirós | 2026-11-04 11:43 | Merge pull request #2 from StevenXoFk/feature/gramatica
+5815a3e | Elian Trejos | 2026-11-04 11:37 | feat: correcciones de gramatica segun revision del Proyecto 1
+6e6c097 | Angelo Piedra | 2026-11-03 23:27 | Merge pull request #1 from StevenXoFk/feature/tabla-simbolos
+b20ed47 | Angelo Piedra | 2026-11-03 23:26 | feat: tabla de símbolos por alcance (corrección Proyecto 1)
+491b41e | Angelo Piedra | 2026-11-03 13:41 | Se copio los archivos del proyecto #1 de compiladores e interpretes

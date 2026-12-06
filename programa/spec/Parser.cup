@@ -226,9 +226,9 @@ funcion_principal ::= VOID PRINCIPAL:id OPEN_PAREN:p CLOSE_PAREN bloque:b
         {: GestorTablas.cerrarPrincipal(b.getTabla(), idleft, idright, pleft, pright);
            RESULT = GeneradorTAC.principal(b.getCodigo()); :};
 
-declaracion_global ::= creacion_simple:c {: RESULT = GeneradorTAC.declaracionGlobal(c); :}
-    | creacion_asign:c {: RESULT = GeneradorTAC.declaracionGlobal(c); :}
-    | creacion_arreglo:c {: RESULT = GeneradorTAC.declaracionGlobal(c); :};
+declaracion_global ::= creacion_simple:c {: RESULT = c; :}
+    | creacion_asign:c {: RESULT = c; :}
+    | creacion_arreglo:c {: RESULT = c; :};
 
 elemento_programa ::= declaracion_global:d {: RESULT = d; :}
     | funcion:f {: RESULT = f; :}
@@ -499,22 +499,19 @@ sent_while ::= WHILE:w condicion:c bloque:b
 
 for_inicio ::= VAL var_arreglo:v ASIGN valor_asignable:e
         {: v.setInicializada(true); GestorTablas.declarar(v); Semantico.declaracion(v, e);
-           Semantico.inicioFor(v.getLexema()); GeneradorTAC.inicioFor(v.getLexema());
            RESULT = GeneradorTAC.declaracion(v, e); :}
     | VAL var_no_arreglo:v ASIGN valor_asignable:e
         {: v.setInicializada(true); GestorTablas.declarar(v); Semantico.declaracion(v, e);
-        Semantico.inicioFor(v.getLexema()); GeneradorTAC.inicioFor(v.getLexema());
-        RESULT = GeneradorTAC.declaracion(v, e); :}
+           RESULT = GeneradorTAC.declaracion(v, e); :}
     | ID:id ASIGN valor_asignable:e
         {: Semantico.asignacion(id, e, idleft, idright);
-        Semantico.inicioFor(id); GeneradorTAC.inicioFor(id);
            RESULT = GeneradorTAC.asignacion(id, e); :};
 
 for_condicion ::= valor_asignable:e {: Semantico.condicion(e); RESULT = e; :};
 
 for_actualizacion ::= expr_modulo:e
         {: Semantico.actualizacionFor(e);
-           RESULT = GeneradorTAC.actualizacionFor(e); :}
+           RESULT = GeneradorTAC.sentenciaExpr(e); :}
     | ID:id ASIGN expr_modulo:e
         {: Semantico.asignacion(id, e, idleft, idright);
            RESULT = GeneradorTAC.asignacion(id, e); :};

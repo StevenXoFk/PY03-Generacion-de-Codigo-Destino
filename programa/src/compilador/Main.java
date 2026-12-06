@@ -8,9 +8,6 @@ import compilador.simbolos.GestorTablas;
 import compilador.simbolos.ReporteSimbolos;
 import compilador.simbolos.TablaSimbolos;
 import compilador.tac.GeneradorTAC;
-import compilador.mips.GeneradorMIPS;
-import compilador.mips.LectorTac;
-import compilador.mips.ProgramaTac;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -18,9 +15,7 @@ import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import java_cup.runtime.Scanner;
 import java_cup.runtime.Symbol;
@@ -33,10 +28,9 @@ import java_cup.runtime.Symbol;
  *   La semántica recibe el árbol de la pasada 1 para resolver nombres, llamadas a funciones
  *   declaradas más abajo, return y break, aunque el parser bottom-up aún no haya cerrado esos
  *   alcances.
- * - Si no hay errores: TAC y, a partir de él, el programa MIPS para QtSpim.
- * @Entrada: ruta del archivo fuente (UTF-8) y, opcional, la ruta del .asm.
- * @Salida: salida/<nombre>_tokens.txt, _simbolos.txt, _errores.txt; _tac.txt y <nombre>.asm solo si
- *          no hubo errores; el veredicto en consola; código de salida 0 sin errores, 1 con errores.
+ * @Entrada: ruta del archivo fuente (UTF-8).
+ * @Salida: salida/<nombre>_tokens.txt, _simbolos.txt, _errores.txt, _tac.txt (solo si no hubo
+ *          errores) y el veredicto en consola; código de salida 0 sin errores, 1 con errores.
  * @Restricciones: el archivo debe existir; las clases estáticas (ErrorReporter, GestorTablas,
  *                 Semantico, GeneradorTAC) se reinician antes de cada pasada.
  * @Objetivo: Orquestar el análisis léxico, sintáctico y semántico y la generación de código
@@ -44,8 +38,8 @@ import java_cup.runtime.Symbol;
  */
 public class Main {
     public static void main(String[] args) {
-        if (args.length < 1 || args.length > 2) {
-            System.err.println("Uso: run.bat <ruta_archivo_fuente> [ruta_salida.asm]");
+        if (args.length != 1) {
+            System.err.println("Uso: run.sh <ruta_archivo_fuente>");
             System.exit(2);
         }
 
@@ -60,7 +54,6 @@ public class Main {
         Path rutaErrores = Path.of("salida", nombreBase + "_errores.txt");
         Path rutaSimbolos = Path.of("salida", nombreBase + "_simbolos.txt");
         Path rutaTac = Path.of("salida", nombreBase + "_tac.txt");
-        Path rutaAsm = args.length == 2 ? Path.of(args[1]) : Path.of("salida", nombreBase + ".asm");
 
         System.out.println("Analizando: " + archivoFuente.getPath());
         System.out.println();
@@ -103,58 +96,17 @@ public class Main {
         if (ErrorReporter.hayErrores()) {
             System.out.println("El archivo no puede ser generado por la gramática. (mirar errores en " + rutaErrores.toString() + ")");
             System.out.println("Total de errores: " + ErrorReporter.getErrores().size());
-            borrarSalidaAnterior(rutaTac, rutaAsm);
             System.exit(1);
         } else {
             try {
                 GeneradorTAC.escribirArchivo(rutaTac, programa);
             } catch (Exception e) {
-                System.err.println("Error al guardar el código intermedio en el archivo: " + e.getMessage());
-                System.exit(1);
-            }
-
-            try {
-                generarMips(programa, rutaAsm);
-            } catch (Exception e) {
-                System.err.println("Error al generar el código MIPS: " + e.getMessage());
-                System.exit(1);
+                System.err.println("Error al guardar el código intermedio: " + e.getMessage());
             }
             System.out.println("El archivo se pudo ser generado con éxito, (archivo de tokens en " + rutaTokens.toString() + ")");
             System.out.println("Tablas de símbolos en " + rutaSimbolos.toString());
             System.out.println("Código intermedio en " + rutaTac.toString());
-            System.out.println("Código MIPS en " + rutaAsm.toString());
             System.exit(0);
-        }
-    }
-
-    /**
-     * Traduce el TAC a MIPS y escribe el .asm.
-     * @Entrada: el código TAC del programa y la ruta del .asm.
-     * @Restricciones: se parte de las mismas líneas que van al _tac.txt, así el .asm sale igual
-     *                 que si se tradujera el archivo con GeneradorMIPS por separado.
-     */
-    private static void generarMips(Codigo programa, Path rutaAsm) throws Exception {
-        ProgramaTac tac = ProgramaTac.separar(LectorTac.leer(programa.getLineas()));
-        List<String> asm = new GeneradorMIPS().generar(tac);
-        Path carpeta = rutaAsm.toAbsolutePath().getParent();
-        
-        if (carpeta != null) {
-            Files.createDirectories(carpeta);
-        }
-        Files.write(rutaAsm, asm, StandardCharsets.UTF_8);
-    }
-
-    /**
-     * Borra el TAC y el .asm de una corrida anterior, para que con errores no quede un .asm viejo.
-     * @Entrada: rutas del _tac.txt y del .asm.
-     * @Salida: los dos archivos borrados si existían; si falla, solo avisa en consola.
-     */
-    private static void borrarSalidaAnterior(Path rutaTac, Path rutaAsm) {
-        try {
-            Files.deleteIfExists(rutaTac);
-            Files.deleteIfExists(rutaAsm);
-        } catch (Exception e) {
-            System.err.println("Error al borrar archivos de salida anteriores: " + e.getMessage());
         }
     }
 
