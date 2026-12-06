@@ -3,6 +3,12 @@ Generada con git log del repositorio https://github.com/StevenXoFk/PY03-Generaci
 Rama: dev. Del commit más reciente al más antiguo.
 Formato: commit | autor | coautores | fecha y hora | mensaje
 
+b2db8c3 | Angelo Piedra | Elian Trejos Quirós | 2026-12-05 21:03 | Pruebas: batería MIPS con salida esperada y write en t_funciones y t_arreglos para que coincidan con la documentación
+8406754 | Angelo Piedra | - | 2026-12-05 20:58 | Merge pull request #14 from StevenXoFk/docs/documentacion-p3
+99fd6f1 | Angelo Piedra | - | 2026-12-05 20:54 | Merge pull request #12 from StevenXoFk/feature/entrega-p3
+32d138f | Angelo Piedra | - | 2026-12-05 20:44 | Update project details: change project number to 3, update delivery date to 05/12/2026, and correct status capitalization.
+ae84717 | Elian Trejos | - | 2026-12-05 13:01 | README del Proyecto 3
+9da189c | Elian Trejos | - | 2026-12-05 12:35 | Documentación externa del Proyecto 3 y bitácora con coautores
 8eccef9 | Elian Trejos Quirós | - | 2026-12-04 23:45 | Merge pull request #11 from StevenXoFk/fix/locales-en-cero
 ed766ad | Elian Trejos | - | 2026-12-04 23:43 | Documentación interna: javadocs faltantes y limpieza de comentarios
 aa03372 | Elian Trejos | - | 2026-12-04 23:21 | TAC: declaracionGlobal solo cambia la línea de la declaración
