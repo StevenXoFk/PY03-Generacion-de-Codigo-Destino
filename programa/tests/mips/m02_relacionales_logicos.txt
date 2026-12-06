@@ -1,0 +1,32 @@
+| Prueba 2: relacionales con int, char y bool; lógicos λ (and), θ (or), Σ (not)
+void principal є::э ¿:
+	val int x Ͱ 3 »
+	val int y Ͱ 7 »
+	val bool r Ͱ ʃ: x :ʅ < ʃ: y :ʅ »
+	write є: r :э »
+	r Ͱ ʃ: x :ʅ > ʃ: y :ʅ »
+	write є: r :э »
+	r Ͱ ʃ: x :ʅ <= ʃ: 3 :ʅ »
+	write є: r :э »
+	r Ͱ ʃ: y :ʅ >= ʃ: 8 :ʅ »
+	write є: r :э »
+	r Ͱ ʃ: x :ʅ == ʃ: 3 :ʅ »
+	write є: r :э »
+	r Ͱ ʃ: x :ʅ != ʃ: 3 :ʅ »
+	write є: r :э »
+	val char c Ͱ 'k' »
+	r Ͱ ʃ: c :ʅ == ʃ: 'k' :ʅ »
+	write є: r :э »
+	val bool t Ͱ true »
+	val bool f Ͱ false »
+	r Ͱ ʃ: t :ʅ != ʃ: f :ʅ »
+	write є: r :э »
+	r Ͱ є: t :э λ є: f :э »
+	write є: r :э »
+	r Ͱ є: t :э θ є: f :э »
+	write є: r :э »
+	r Ͱ Σ є: t :э »
+	write є: r :э »
+	r Ͱ є: ʃ: x :ʅ < ʃ: y :ʅ :э λ Σ є: ʃ: x :ʅ == ʃ: 0 :ʅ :э »
+	write є: r :э »
+:?

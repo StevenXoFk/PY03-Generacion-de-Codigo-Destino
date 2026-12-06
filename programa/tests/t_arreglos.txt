@@ -28,4 +28,9 @@ void principal є::э ¿:
 	:?
 	r_idx Ͱ cuad ʃ: 1 + 2 :ʅ »
 	r_rec Ͱ rec є: 4 :э »
+	write є: r_g2 :э »
+	write є: r_g3 :э »
+	write є: r_suma :э »
+	write є: r_idx :э »
+	write є: r_rec :э »
 :?

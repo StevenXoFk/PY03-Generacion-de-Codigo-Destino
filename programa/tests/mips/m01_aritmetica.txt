@@ -1,0 +1,36 @@
+| Prueba 1: aritmética entera (+ - * // mod pot), negativo, ++ y --, paréntesis
+val int a Ͱ 17 »
+val int b Ͱ 5 »
+
+void principal є::э ¿:
+	val int r Ͱ a + b »
+	write є: r :э »
+	r Ͱ a - b »
+	write є: r :э »
+	r Ͱ a * b »
+	write є: r :э »
+	r Ͱ a // b »
+	write є: r :э »
+	r Ͱ a mod b »
+	write є: r :э »
+	r Ͱ 2 pot 10 »
+	write є: r :э »
+	r Ͱ b pot 0 »
+	write є: r :э »
+	r Ͱ -8 »
+	write є: r :э »
+	r Ͱ 0 - a »
+	write є: r :э »
+	r Ͱ -17 // 5 »
+	write є: r :э »
+	val int c Ͱ 10 »
+	c++ »
+	write є: c :э »
+	c-- »
+	c-- »
+	write є: c :э »
+	r Ͱ є: a + b :э * 2 »
+	write є: r :э »
+	r Ͱ a * є: b + 1 :э »
+	write є: r :э »
+:?
