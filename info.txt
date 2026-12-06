@@ -4,6 +4,6 @@ Semestre y año lectivo: II Semestre, 2026
 
 Estudiantes: Angelo Piedra Castro, Elian Trejos Quirós
 Carnés: 2024101262, 2024143262
-Número de proyecto programado: 2
-Fecha de entrega: 09/11/2026
-Estatus de la entrega: MuyBuena
+Número de proyecto programado: 3
+Fecha de entrega: 05/12/2026
+Estatus de la entrega: muy buena
